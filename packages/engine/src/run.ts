@@ -1,9 +1,12 @@
 import type { Dossier, Validation } from "@rc/shared";
 import { judge } from "@rc/rubric";
+import { abortable } from "@rc/sources";
+import type { LanguageModel } from "./model.js";
 import { extract, findCompetitors } from "./stages/extract.js";
 import { gatherBothWaves } from "./stages/gather.js";
 import { interview } from "./stages/interview.js";
 import { writeProse } from "./stages/prose.js";
+import { research } from "./stages/research.js";
 import { lexicalSimilarity, type EngineDeps, type Emit, type RunInput, type RunResult } from "./types.js";
 
 const DEFAULT_DEADLINE_MS = 40_000;
@@ -36,6 +39,13 @@ export async function run(
   const threshold = deps.matchThreshold ?? DEFAULT_MATCH_THRESHOLD;
   const deadlineMs = deps.gatherDeadlineMs ?? DEFAULT_DEADLINE_MS;
   const now = deps.now();
+  const cancellable = (model: LanguageModel): LanguageModel => ({ id: model.id, complete(request) {
+    const signal = request.signal && deps.signal ? AbortSignal.any([request.signal, deps.signal]) : request.signal ?? deps.signal;
+    signal?.throwIfAborted();
+    const response = model.complete({ ...request, ...(signal ? { signal } : {}) });
+    return signal ? abortable(response, signal) : response;
+  } });
+  const models = { cheap: cancellable(deps.models.cheap), good: cancellable(deps.models.good) };
 
   const startStage = (s: "interview" | "canonicalize" | "gather" | "extract" | "judge") => {
     const at = deps.now();
@@ -48,7 +58,7 @@ export async function run(
   const { spec, degraded: interviewDegraded } = await interview(
     input.ideaText,
     input.answers ?? {},
-    deps.models.cheap,
+    models.cheap,
   );
   if (interviewDegraded) {
     emit({ type: "degraded", stage: "interview", at: deps.now(), reason: interviewDegraded });
@@ -87,9 +97,31 @@ export async function run(
   // --- 3 & 4. Gather and extract, or reuse ------------------------------
   let dossier: Dossier;
 
-  if (cachedDossier) {
+  // The detailed freshness policy is still being designed. Until then, the new
+  // research path always refreshes rather than trusting old/legacy dossiers.
+  if (cachedDossier && !deps.research) {
     emit({ type: "note", at: deps.now(), text: "Reusing research already done for this market" });
     dossier = cachedDossier;
+  } else if (deps.research) {
+    end = startStage("gather");
+    const researched = await research(spec, deps.research, models.cheap, {
+      verifier: models.good,
+      now, emit, deadlineMs: deps.researchDeadlineMs, signal: deps.signal,
+      onExtract: () => { end(); end = startStage("extract"); },
+    });
+    dossier = {
+      id: `dos_${market.id}`, marketId: market.id,
+      marketShape: researched.extracted.marketShape, competitors: researched.extracted.competitors,
+      complaintClusters: [], evidence: researched.extracted.evidence, gatheredAt: now,
+      adapterStatuses: { search: researched.failed ? "failed" : "ok" }, research: researched.report,
+    };
+    emit({ type: "adapter_result", at: deps.now(), adapter: "search", wave: 1,
+      status: researched.failed ? "failed" : "ok", items: researched.report.findings.length, ms: researched.report.elapsedMs });
+    for (const reason of [...researched.report.errors, ...(researched.extracted.degraded ? [researched.extracted.degraded] : [])]) {
+      emit({ type: "degraded", stage: "extract", at: deps.now(), reason });
+    }
+    await deps.store.saveDossier(dossier);
+    end();
   } else {
     end = startStage("gather");
     const gathered = await gatherBothWaves(spec, deps.adapters, {
@@ -97,7 +129,7 @@ export async function run(
       now,
       deadlineMs,
       emit,
-      findCompetitors: (items) => findCompetitors(items, deps.models.cheap),
+      findCompetitors: (items) => findCompetitors(items, spec.problem, models.cheap),
     });
     end();
 
@@ -105,7 +137,7 @@ export async function run(
     const extracted = await extract(
       gathered.items,
       gathered.competitorNames,
-      deps.models.cheap,
+      models.cheap,
       now,
     );
     if (extracted.degraded) {
@@ -152,12 +184,13 @@ export async function run(
     competitors: dossier.competitors,
     marketShape: dossier.marketShape,
     adapterStatuses: dossier.adapterStatuses,
+    ...(dossier.research ? { research: dossier.research } : {}),
     ...(spec.statedWedge ? { statedWedge: spec.statedWedge } : {}),
     now,
   });
 
   emit({ type: "note", at: deps.now(), text: "Writing the explanation, dropping uncited sentences" });
-  const prose = await writeProse(result, dossier.evidence, spec.statedWedge, deps.models.good);
+  const prose = await writeProse(result, dossier.evidence, spec.statedWedge, models.good);
   if (result.redirect) {
     emit({
       type: "note",

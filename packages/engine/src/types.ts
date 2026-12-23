@@ -1,5 +1,5 @@
 import type { Dossier, IdeaSpec, SourceId, TraceEvent, Validation } from "@rc/shared";
-import type { Fetcher, SourceAdapter } from "@rc/sources";
+import type { Fetcher, SourceAdapter, ResearchProvider } from "@rc/sources";
 import type { Models } from "./model.js";
 
 export interface MarketRecord {
@@ -41,10 +41,14 @@ export interface EngineDeps {
   store: MarketStore;
   similarity?: Similarity;
   now: () => Date;
-  /** Wall-clock budget for gather. See the 60s Vercel Hobby ceiling. */
+  /** Wall-clock budget for the original source-adapter flow. */
   gatherDeadlineMs?: number;
   /** How close is close enough to reuse a dossier. Deliberately high. */
   matchThreshold?: number;
+  research?: ResearchProvider;
+  /** Research includes page reading and extraction, with a hard ceiling of 3 minutes. */
+  researchDeadlineMs?: number;
+  signal?: AbortSignal;
 }
 
 export interface RunInput {

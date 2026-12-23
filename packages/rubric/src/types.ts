@@ -4,6 +4,7 @@ import type {
   Evidence,
   MarketShape,
   SourceId,
+  ResearchReport,
 } from "@rc/shared";
 
 /**
@@ -20,4 +21,5 @@ export interface RubricInput {
   /** How the user thinks they are different. Rule 6a tests against this. */
   statedWedge?: string;
   now: Date;
+  research?: ResearchReport;
 }

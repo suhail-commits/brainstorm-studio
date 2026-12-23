@@ -5,3 +5,6 @@ export * from "./redirect.js";
 export * from "./verdict.js";
 export * from "./trace.js";
 export * from "./dossier.js";
+export * from "./research.js";
+export * from "./research-topics.js";
+export * from "./workspace.js";

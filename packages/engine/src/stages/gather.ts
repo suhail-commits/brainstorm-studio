@@ -23,6 +23,40 @@ function merge(
   return out;
 }
 
+const words = (text: string): string[] =>
+  text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 1);
+
+/**
+ * Is this wave-2 result actually about the product it was fetched for?
+ *
+ * Wave 2 asks each adapter about a competitor by name and then attributes
+ * everything that comes back to that competitor. That attribution is only as
+ * good as the search behind it, and a relevance search has no idea it is being
+ * asked about a company: GitHub answered "Wag", a dog-walking service, with
+ * `wagon`, `wagi`, `wagtail` and `wagmi`. Every one of those is an archived
+ * repository, so extraction read them as products that died in the dog-walking
+ * market, and the run advised the user based on a NASA photo API shutting down.
+ *
+ * Matching whole words rather than substrings is the entire fix: `wagtail` is
+ * not `Wag`. Punctuation in a brand is ignored, so `Fetch!` matches `Fetch`,
+ * and a name with nothing checkable in it -- a single letter, say -- keeps the
+ * item, because a check that cannot be performed must not destroy evidence.
+ *
+ * The cost is real: genuine evidence that never names the product is dropped
+ * too, and gathers get thinner. A thin gather is `GO FIND OUT`, which is a
+ * verdict this system is built to give. A confident answer citing the wrong
+ * market is not.
+ */
+export function mentionsCompetitor(item: RawItem, competitor: string): boolean {
+  const wanted = words(competitor);
+  if (wanted.length === 0) return true;
+  const found = new Set(words(`${item.title ?? ""} ${item.text}`));
+  return wanted.every((w) => found.has(w));
+}
+
 /**
  * Stage 3 -- Gather, in two waves.
  *
@@ -104,33 +138,87 @@ export async function gatherBothWaves(
   const perCompetitor = Math.max(1, Math.floor(remaining / competitorNames.length));
 
   const waves = await Promise.all(
-    competitorNames.map((competitor) =>
-      runAdapters(adapters, { keywords: spec.keywords, competitor }, {
+    competitorNames.map(async (competitor) => ({
+      competitor,
+      outcome: await runAdapters(adapters, { keywords: spec.keywords, competitor }, {
         fetch: deps.fetch,
         now: deps.now,
         deadlineMs: perCompetitor,
         ...(deps.signal ? { signal: deps.signal } : {}),
       }),
-    ),
+    })),
   );
 
   let statuses = wave1.statuses;
   const items = [...wave1.items];
+  let misattributed = 0;
 
-  for (const wave of waves) {
-    items.push(...wave.items);
-    statuses = merge(statuses, wave.statuses);
+  /**
+   * Wave 2 is reported once per source, not once per competitor query.
+   *
+   * `adapter_result` names the adapter and the wave but not the competitor, so
+   * one event per query would be six indistinguishable rows saying "github,
+   * wave 2" with no way to tell them apart. Rolled up, the three events answer
+   * the question the trace is actually asked: did this source survive wave 2.
+   *
+   * Emitting nothing at all was the bug. A source that answered the market
+   * terms and then died on every competitor still showed as having returned.
+   */
+  const rolled = new Map<SourceId, { status: AdapterStatus; items: number; ms: number }>();
+
+  for (const { competitor, outcome } of waves) {
+    for (const found of outcome.items) {
+      if (mentionsCompetitor(found, competitor)) items.push(found);
+      else misattributed++;
+    }
+    statuses = merge(statuses, outcome.statuses);
+
+    for (const o of outcome.outcomes) {
+      const seen = rolled.get(o.adapter);
+      rolled.set(o.adapter, {
+        // Worst status wins, as it does for the statuses the run returns.
+        status: !seen || RANK[o.status] > RANK[seen.status] ? o.status : seen.status,
+        // What the source returned, before attribution drops anything. The rows
+        // dropped for naming the wrong product get their own line below.
+        items: (seen?.items ?? 0) + o.items.length,
+        ms: (seen?.ms ?? 0) + o.ms,
+      });
+    }
+  }
+
+  for (const [id, roll] of rolled) {
+    deps.emit({
+      type: "adapter_result",
+      at: new Date(),
+      adapter: id,
+      status: roll.status,
+      wave: 2,
+      items: roll.items,
+      ms: roll.ms,
+    });
+  }
+
+  // Invariant 7. Dropping results silently would leave a thin gather looking
+  // like a quiet market, which is the failure this whole guard exists to stop.
+  if (misattributed > 0) {
+    deps.emit({
+      at: new Date(),
+      type: "note",
+      text: `${misattributed} result${misattributed === 1 ? "" : "s"} ignored - did not mention the product they were fetched for`,
+    });
   }
 
   for (const [id, status] of Object.entries(statuses) as [SourceId, AdapterStatus][]) {
-    if (status !== "ok") {
-      deps.emit({
-        at: new Date(),
-        type: "degraded",
-        stage: "gather",
-        reason: `${id} ${status.replace("_", " ")} - confidence lowered`,
-      });
-    }
+    if (status === "ok") continue;
+    // A skipped adapter is not a degraded one. `computeConfidence` counts only
+    // adapters it actually attempted, and a source with no key is excluded from
+    // that denominator -- so claiming it cost confidence would report a penalty
+    // the rubric never applied.
+    const reason =
+      status === "skipped"
+        ? `${id} not configured - skipped, no effect on confidence`
+        : `${id} ${status.replace("_", " ")} - confidence lowered`;
+    deps.emit({ at: new Date(), type: "degraded", stage: "gather", reason });
   }
 
   return { items, statuses, competitorNames };

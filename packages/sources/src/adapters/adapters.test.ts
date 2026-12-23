@@ -1,9 +1,10 @@
 import type { MarketQuery } from "@rc/shared";
-import { describe, expect, it } from "vitest";
-import { GITHUB_SEARCH, HN_SEARCH, stubFetcher } from "../fixtures/recorded.js";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { BRAVE_SEARCH, GITHUB_SEARCH, HN_SEARCH, stubFetcher } from "../fixtures/recorded.js";
 import type { AdapterContext } from "../types.js";
 import { github } from "./github.js";
 import { hn, toPlainText } from "./hn.js";
+import { search } from "./search.js";
 
 const NOW = new Date("2026-08-20T00:00:00Z");
 const QUERY: MarketQuery = { keywords: ["scheduling tools"] };
@@ -174,5 +175,123 @@ describe("github adapter", () => {
 
   it("returns nothing rather than throwing when the payload has no items", async () => {
     expect(await github.fetch(QUERY, ctx({}))).toEqual([]);
+  });
+});
+
+describe("search adapter", () => {
+  const KEY = "BRAVE_API_KEY";
+  let original: string | undefined;
+
+  beforeEach(() => {
+    original = process.env[KEY];
+    process.env[KEY] = "test-token";
+  });
+
+  afterEach(() => {
+    if (original === undefined) delete process.env[KEY];
+    else process.env[KEY] = original;
+  });
+
+  /**
+   * The reason this adapter is safe to ship before anyone has a key. An
+   * unconfigured adapter reports `skipped`, and `computeConfidence` counts only
+   * non-skipped adapters as attempted -- so an absent key costs nothing, where
+   * a failure would cost coverage.
+   */
+  it("is disabled until a key is present", () => {
+    delete process.env[KEY];
+    expect(search.enabled()).toBe(false);
+  });
+
+  it("is enabled once a key is present", () => {
+    expect(search.enabled()).toBe(true);
+  });
+
+  it("maps a recorded search into raw items", async () => {
+    const items = await search.fetch(QUERY, ctx(BRAVE_SEARCH));
+    expect(items).toHaveLength(3); // the empty-description result is dropped
+    expect(items[0]).toMatchObject({
+      source: "search",
+      url: "https://example.com/calendly-review",
+      title: "Calendly Review 2026: Pricing, Features and Complaints",
+      author: "Example Reviews",
+    });
+  });
+
+  it("sends the subscription token, which the API requires", async () => {
+    let headers: Record<string, string> | undefined;
+    await search.fetch(QUERY, {
+      ...ctx(BRAVE_SEARCH),
+      fetch: async (_url, init) => {
+        headers = init.headers;
+        return new Response(JSON.stringify(BRAVE_SEARCH));
+      },
+    });
+    expect(headers?.["X-Subscription-Token"]).toBe("test-token");
+  });
+
+  /**
+   * Brave wraps matched query terms in <strong> and escapes entities. Left in,
+   * that markup reaches the extraction stage, where a quote must match the
+   * source verbatim -- so a tag in the middle of a sentence silently costs the
+   * row.
+   */
+  it("strips the highlight markup Brave wraps query terms in", async () => {
+    const items = await search.fetch(QUERY, ctx(BRAVE_SEARCH));
+    expect(items[0]?.text).not.toContain("<strong>");
+    expect(items[0]?.text).toContain("Calendly remains the default");
+    expect(items[0]?.text).toContain(`the "teams" plan`);
+  });
+
+  it("drops a result with no description, since there is nothing to extract", async () => {
+    const items = await search.fetch(QUERY, ctx(BRAVE_SEARCH));
+    expect(items.map((i) => i.title)).not.toContain("Untitled");
+  });
+
+  it("reads page_age as the posted date", async () => {
+    const items = await search.fetch(QUERY, ctx(BRAVE_SEARCH));
+    const dated = items.find((i) => i.url.endsWith("shutting-down-schedulr"));
+    expect(dated?.postedAt).toEqual(new Date("2024-01-09T00:00:00"));
+  });
+
+  it("survives a result with no page_age and no profile", async () => {
+    const items = await search.fetch(QUERY, ctx(BRAVE_SEARCH));
+    const undated = items.find((i) => i.url.endsWith("open-source-scheduling"));
+    expect(undated).toBeDefined();
+    expect(undated?.postedAt).toBeUndefined();
+    expect(undated?.author).toBe("example.net"); // falls back to the hostname
+  });
+
+  /** Same regression as hn and github: a concatenated query matches nothing. */
+  it("searches the primary keyword only, never every keyword concatenated", async () => {
+    let searched = "";
+    await search.fetch(
+      { keywords: ["scheduling tool", "calendly", "timezone bug"] },
+      {
+        ...ctx(BRAVE_SEARCH),
+        fetch: async (url) => {
+          searched = decodeURIComponent(new URL(url).searchParams.get("q") ?? "");
+          return new Response(JSON.stringify(BRAVE_SEARCH));
+        },
+      },
+    );
+    expect(searched).toBe("scheduling tool");
+  });
+
+  it("attributes items to the competitor on a wave-2 query", async () => {
+    const items = await search.fetch({ ...QUERY, competitor: "calendly" }, ctx(BRAVE_SEARCH));
+    expect(items.every((i) => i.competitorId === "calendly")).toBe(true);
+  });
+
+  it("returns nothing rather than searching an empty string", async () => {
+    expect(await search.fetch({ keywords: [""] }, ctx(BRAVE_SEARCH))).toEqual([]);
+  });
+
+  it("throws on a bad status so the registry can record it as failed", async () => {
+    await expect(search.fetch(QUERY, ctx({}, 429))).rejects.toThrow("429");
+  });
+
+  it("returns nothing rather than throwing when the payload has no results", async () => {
+    expect(await search.fetch(QUERY, ctx({}))).toEqual([]);
   });
 });

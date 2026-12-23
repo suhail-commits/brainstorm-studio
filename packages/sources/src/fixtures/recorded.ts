@@ -109,3 +109,55 @@ export const GITHUB_SEARCH = {
 export function stubFetcher(payload: unknown, status = 200) {
   return async () => new Response(JSON.stringify(payload), { status });
 }
+
+/**
+ * Brave Web Search. Endpoint and parameters verified against Brave's own docs:
+ * `https://api.search.brave.com/res/v1/web/search`, authenticated with an
+ * `X-Subscription-Token` header, `count` capped at 20.
+ *
+ * Only `title`, `url` and `description` are documented as always present, so
+ * everything else here appears on some results and not others -- which is the
+ * point of the fixture.
+ */
+export const BRAVE_SEARCH = {
+  query: { original: "scheduling tools", more_results_available: true },
+  web: {
+    results: [
+      {
+        title: "Calendly Review 2026: Pricing, Features and Complaints",
+        url: "https://example.com/calendly-review",
+        // Brave wraps matched query terms in <strong>, and escapes entities.
+        description:
+          "<strong>Calendly</strong> remains the default, but users report the free tier&#x27;s round robin moved to the &quot;teams&quot; plan.",
+        page_age: "2026-03-11T00:00:00",
+        profile: { name: "Example Reviews", long_name: "example.com" },
+        meta_url: { hostname: "example.com" },
+      },
+      {
+        // The graveyard case: a shutdown post-mortem, which is most of why a
+        // search adapter earns its place.
+        title: "Shutting down Schedulr",
+        url: "https://blog.example.org/shutting-down-schedulr",
+        description:
+          "After four years we are closing Schedulr. We never found a way to make the unit economics work at this price point.",
+        page_age: "2024-01-09T00:00:00",
+        profile: { name: "Schedulr Blog" },
+        meta_url: { hostname: "blog.example.org" },
+      },
+      {
+        // No page_age and no profile. Must survive rather than throw.
+        title: "Open source scheduling, compared",
+        url: "https://example.net/open-source-scheduling",
+        description: "A comparison of Cal.com, Easy!Appointments and half a dozen smaller projects.",
+        meta_url: { hostname: "example.net" },
+      },
+      {
+        // No description. Nothing to extract from, so it must be dropped.
+        title: "Untitled",
+        url: "https://example.net/untitled",
+        description: "",
+        meta_url: { hostname: "example.net" },
+      },
+    ],
+  },
+};

@@ -1,0 +1,14 @@
+.source-evidence{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.source-evidence p{margin:6px 0}
+.source-evidence blockquote{margin:12px 0;padding:0 0 0 14px;border-left:2px solid currentColor;white-space:pre-wrap}
+.source-evidence a{text-decoration:underline;text-underline-offset:3px}
+.source-evidence small,.source-coverage small{display:block;font-size:12px;opacity:.65;margin-top:6px}
+.source-evidence-kind{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.65}
+.source-evidence-note{font-size:12px;opacity:.7}
+.source-evidence-related{margin-top:16px;padding-top:10px;border-top:1px solid #8884}
+.source-evidence-related>div{margin:10px 0}
+.source-coverage{margin-top:24px}
+.source-coverage h4{margin:0 0 12px;font-size:14px;font-weight:600}
+.source-coverage>div{padding:12px 0;border-top:1px solid #8884}
+.source-coverage p{margin:4px 0;line-height:1.5}
+@media print{.source-evidence small,.source-coverage small{opacity:1;color:#555}}

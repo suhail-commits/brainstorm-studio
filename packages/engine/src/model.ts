@@ -10,14 +10,17 @@
  * Note what this interface cannot do. It returns text. It has no way to hand a
  * number to the rubric, and nothing downstream asks it for one.
  */
+export interface ModelRequest {
+  system: string;
+  prompt: string;
+  maxTokens?: number;
+  signal?: AbortSignal;
+  responseSchema?: { name: string; schema: Record<string, unknown> };
+}
 export interface LanguageModel {
   /** For traces and cost accounting. */
   id: string;
-  complete(request: {
-    system: string;
-    prompt: string;
-    maxTokens?: number;
-  }): Promise<string>;
+  complete(request: ModelRequest): Promise<string>;
 }
 
 /**

@@ -1,0 +1,42 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { SAMPLE_REVIEW } from "../../lib/example-story";
+import { Investigation } from "./investigation";
+import { DEMO_STEPS } from "../../lib/workspace-demo-story";
+
+describe("workspace demo before animation initializes", () => {
+  it("renders a complete readable workspace without live controls or placeholder links", () => {
+    const html = renderToStaticMarkup(createElement(Investigation));
+    expect(html).toContain('id="example"');
+    expect(html).toContain("Illustrative sample");
+    expect(html).toContain(">Demo</span>");
+    expect(html).toContain("Brainstorm Studio");
+    expect(html).toContain("An app for dog walkers.");
+    expect(html).toContain(SAMPLE_REVIEW);
+    expect(html).toContain("Owners struggle to judge who they can trust.");
+    expect(html).toContain("Explore better ways to prove a walker’s experience.");
+    expect(html.match(/data-demo-node=/g)).toHaveLength(5);
+    expect(html.match(/data-demo-open=/g)).toHaveLength(3);
+    expect(html.match(/data-demo-message=/g)).toHaveLength(4);
+    expect(html).toContain("Example conversation");
+    expect(html).toContain("Sample chat messages");
+    expect(html).toContain("Explore a card");
+    expect(html).toContain('aria-label="Workspace demo stages"');
+    for (const step of DEMO_STEPS) expect(html).toContain(step.title);
+    expect(html).not.toContain("Start with a conversation about");
+    expect(html).not.toContain("Your answers become connected idea cards");
+    expect(html).not.toContain("Scroll through the example");
+    expect(html).not.toContain('</h2><span>Illustrative sample');
+    expect(html).not.toContain("↗");
+    expect(html).not.toContain("data-evidence-ids");
+    expect(html).not.toContain("href=");
+    expect(html).not.toContain("View sample report");
+    expect(html).not.toContain("<input");
+    expect(html).not.toContain("<textarea");
+    expect(html).not.toContain("<iframe");
+    expect(html).not.toContain("example.com/sample");
+    expect(html).toContain('class="demo-detail demo-auto-detail" aria-hidden="true" inert=""');
+    expect(html).not.toContain("data-animated");
+  });
+});

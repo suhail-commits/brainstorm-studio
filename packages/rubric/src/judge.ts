@@ -66,6 +66,8 @@ export function judge(input: RubricInput & { wedgeMatchesTopCluster?: boolean })
     complaintRatio: complaints.ratio,
     praiseVolume: complaints.praiseVolume,
     evidenceVolume: evidence.length,
+    ...(input.research ? { unresolvedCriticalQuestions: input.research.questions.filter((question) =>
+      question.critical && !["answered", "mixed"].includes(question.status)).length } : {}),
     graveyard: graveyard.score,
     trajectory: trajectory.slope,
     feasibility: feasibility.score,

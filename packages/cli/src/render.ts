@@ -129,6 +129,20 @@ export function renderVerdict(result: RunResult): void {
   }
   process.stdout.write(dim(`\n    decided by rule ${result.verdict.firedRule}\n`));
 
+  const research = result.dossier.research;
+  if (research) {
+    process.stdout.write(`\n  ${bold("Research findings and open questions")}\n`);
+    process.stdout.write(dim(`  ${research.asOf.toISOString()} | ${research.creditsReserved}/${research.creditLimit} Tavily credits reserved | ${(research.elapsedMs / 1000).toFixed(1)}s | stopped: ${research.stopReason}\n`));
+    for (const question of research.questions) {
+      process.stdout.write(`\n    ${question.area}: ${question.question} (${question.status})\n`);
+      for (const id of question.findingIds) {
+        const finding = research.findings.find((entry) => entry.id === id);
+        if (finding) process.stdout.write(`      "${finding.quote.replace(/\s+/g, " ")} "\n      ${finding.url}\n`);
+      }
+    }
+    process.stdout.write(dim("\n  Funding is separate from valuation. Undisclosed is unknown; dated valuations are not current values.\n"));
+  }
+
   const cited = result.verdict.citedEvidenceIds
     .map((id) => result.dossier.evidence.find((e) => e.id === id))
     .filter((e): e is Evidence => Boolean(e));

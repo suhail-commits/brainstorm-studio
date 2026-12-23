@@ -1,4 +1,4 @@
-import { ADAPTERS, cached, DiskCache, type Fetcher } from "@rc/sources";
+import { ADAPTERS, cached, DiskCache, TavilyResearch, type Fetcher } from "@rc/sources";
 import { join } from "node:path";
 import { AnthropicModel } from "./anthropic.js";
 import type { LanguageModel, Models } from "./model.js";
@@ -87,7 +87,8 @@ export function buildDeps(env: NodeJS.ProcessEnv = process.env): {
       store: new FileStore(),
       now: () => new Date(),
       gatherDeadlineMs: Number(env.GATHER_DEADLINE_MS ?? 40_000),
+      ...(env.TAVILY_API_KEY ? { research: new TavilyResearch(env.TAVILY_API_KEY), researchDeadlineMs: 180_000 } : {}),
     },
-    report: { ...report, adapters: ADAPTERS.map((a) => a.id) },
+    report: { ...report, adapters: env.TAVILY_API_KEY ? ["tavily"] : ADAPTERS.map((a) => a.id) },
   };
 }

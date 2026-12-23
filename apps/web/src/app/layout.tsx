@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
-import { ParticleField } from "@/components/marketing/particle-field";
+import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { SmoothScroll } from "@/components/marketing/smooth-scroll";
+import { WorldLayer } from "@/components/marketing/world-layer";
 import "./globals.css";
 
 /*
@@ -27,20 +27,33 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
+const landing = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-landing",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Reality Check",
+  title: "Brainstorm Studio",
   description:
-    "Tell us your idea and we will tell you where it works. Reality Check reads what people have actually written about your market, finds the gap nobody has closed, and links every claim back to its source.",
+    "Know your market before you build. Brainstorm Studio explores competitors, customer needs, and the next step for your idea, with sources you can check.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${mono.variable} ${landing.variable}`}>
       <body className="min-h-dvh antialiased">
-        {/* Ambient light, particles and grain sit under everything and never intercept clicks. */}
-        <div className="ambient" aria-hidden />
-        <ParticleField />
-        <div className="grain" aria-hidden />
+        {/*
+          Ambient light, particles and grain are NOT here. They are marketing
+          ground, and the workspace is not marketing -- see `PageAtmosphere`,
+          which the landing page and the verdict permalink render for
+          themselves.
+        */}
+        {/*
+          The globe lives here, above the routes, because a layout survives a
+          route change and a page does not. See `world-layer.tsx`.
+        */}
+        <WorldLayer />
         <SmoothScroll>
           <div className="relative z-10">{children}</div>
         </SmoothScroll>

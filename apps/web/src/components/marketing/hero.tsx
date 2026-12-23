@@ -1,44 +1,34 @@
 "use client";
 
 import { motion } from "framer-motion";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import TechText from "@/components/react-bits/TechText";
+import BlurText from "@/components/react-bits/BlurText";
 import { DURATION, EASE, usePrefersReducedMotion } from "@/lib/motion";
-import { Constellation } from "./constellation";
-import { MagneticButton } from "./primitives";
 
-/**
- * The hero is about the product, and only about the product.
- *
- * An earlier version opened with an example idea set at 140px, which read as
- * though the example *was* the company. A landing page has to answer "what is
- * this and why should I care" before it shows anything else; a demonstration is
- * evidence for a claim, and it cannot stand in for making the claim.
- *
- * The grid is sized by the headline rather than by taste. At the 8rem cap
- * "Tell us your idea." measures 884px, so a text column narrower than that
- * cannot hold line one and the headline collapses into four cramped lines --
- * which is what a 3fr/2fr split of 76rem (643px) did. The constellation has a
- * floor of its own: its widest label, "Adjacent opportunity", overflows the
- * canvas below 400px. 884 + 48 + 400 does not fit inside 76rem, so the hero and
- * the nav share a wider 90rem measure than the sections below them.
- *
- * The headline's max-width is in em, not ch or px, so it tracks the clamped
- * font size instead of fighting it: 7.5em sits inside the 6.9em-8.2em band where
- * the intended break is the one the browser picks on its own. text-balance is
- * deliberately absent -- balancing equalises line lengths, which is precisely
- * how the four-line version came about.
- *
- * It is a real focal point rather than a watermark, which is what the previous
- * two attempts got wrong -- a brain drawn as an outline is recognised instantly
- * and then finished, and a background layer alone left the right side of the
- * first screen empty.
- *
- * The constellation does not compete for the headline's job. It carries no
- * text, sits in sage at a fraction of the ink's contrast, and moves slowly
- * enough that the eye settles on the words first and finds the structure
- * second.
- */
+const DitherVeil = dynamic(() => import("@/components/react-bits/DitherVeil"), { ssr: false });
+const TAGLINE = "Know your market before you build.";
+const TAGLINE_CLASS = "mt-4 max-w-[24ch] text-[clamp(1.75rem,3vw,2.75rem)] leading-tight tracking-[-0.025em] text-balance";
+
+/** The product name leads; a short promise explains the studio. */
 export function Hero() {
   const reduced = usePrefersReducedMotion();
+  const wordmark = {
+    fontSize: 240,
+    fontWeight: 600,
+    letterSpacing: -0.055,
+    align: "left",
+    accentColor: "#404040",
+    hoverColors: ["#315f73", "#69d9d9", "#a695dc", "#df65a8", "#e9a26d", "#4da79d"],
+    sweep: false,
+    labels: false,
+    draggable: !reduced,
+    clickKick: !reduced,
+    selection: !reduced,
+    intro: reduced ? "none" : "assemble",
+    introDuration: 1.6,
+  };
   const rise = (delay: number) =>
     reduced
       ? {}
@@ -51,55 +41,85 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[94svh] flex-col justify-center overflow-hidden pt-36 pb-28"
+      className="relative flex min-h-[94svh] flex-col justify-center overflow-hidden py-20 lg:py-28"
     >
       <div className="relative mx-auto grid w-full max-w-[90rem] items-center gap-x-12 gap-y-14 px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:px-10 min-[1412px]:grid-cols-[minmax(0,56rem)_minmax(0,1fr)]">
-        <div>
-          <motion.p {...rise(0)} className="text-marker">
-            Idea Reality Check
-          </motion.p>
-
-          <motion.h1
-            {...rise(0.06)}
-            className="text-display-1 mt-8 max-w-[7.5em]"
+        <div className="relative z-10 min-w-0">
+          <h1
+            aria-label="Brainstorm Studio"
+            className="mt-4 -ml-[5.55%] w-[111.11%] leading-none font-semibold tracking-[-0.055em]"
           >
-            Tell us your idea. We&rsquo;ll tell you where it works.
-          </motion.h1>
+            <TechText
+              {...wordmark}
+              text="Brainstorm"
+              style={{
+                height: "clamp(6rem, 13vw, 12rem)",
+                fontSize: "clamp(3.25rem, 9vw, 8.5rem)",
+              }}
+            />
+            <TechText
+              {...wordmark}
+              text="Studio"
+              style={{
+                width: "58%",
+                height: "clamp(6rem, 13vw, 12rem)",
+                marginTop: "clamp(-3rem, -3vw, -1.5rem)",
+                marginLeft: "2.1%",
+                fontSize: "clamp(3.25rem, 9vw, 8.5rem)",
+              }}
+            />
+          </h1>
 
-          <motion.p
-            {...rise(0.16)}
-            className="mt-10 max-w-[54ch] text-body-lg text-[var(--color-ink-soft)]"
-          >
-            Reality Check reads what people have actually written about your
-            market and finds the gap nobody has closed. If your idea is aimed at
-            it, we say so. If it isn&rsquo;t, we show you what is &mdash; and
-            every word links back to the page it came from.
-          </motion.p>
+          {reduced ? (
+            <p className={TAGLINE_CLASS}>{TAGLINE}</p>
+          ) : (
+            <BlurText
+              text={TAGLINE}
+              className={TAGLINE_CLASS}
+              animateBy="words"
+              direction="top"
+              trigger="load"
+              delay={100}
+              stepDuration={0.32}
+              blur={10}
+              distance={24}
+            />
+          )}
 
-          <motion.div
-            {...rise(0.26)}
-            className="mt-14 flex flex-wrap items-center gap-6"
-          >
-            <MagneticButton href="#try">Check an idea</MagneticButton>
-            <span className="text-support text-[var(--color-ink-soft)]">
-              No account. No email. Nothing saved unless you share it.
-            </span>
-          </motion.div>
-
-          <motion.div
-            {...rise(0.4)}
-            className="mt-20 flex flex-wrap items-center gap-x-10 gap-y-3 text-support text-[var(--color-ink-soft)]"
-          >
-            <span>Every answer ends somewhere you can go</span>
-            <span className="hidden h-3 w-px bg-[var(--color-rule)] sm:block" />
-            <span>We say how sure we are, and why</span>
-            <span className="hidden h-3 w-px bg-[var(--color-rule)] sm:block" />
-            <span>Checked against markets whose outcome we already know</span>
-          </motion.div>
         </div>
 
-        <motion.div {...rise(0.22)} className="order-first lg:order-last">
-          <Constellation className="aspect-[5/4] w-full lg:aspect-[4/5] lg:max-h-[38rem]" />
+        <motion.div
+          {...rise(0.22)}
+          aria-hidden="true"
+          className="relative mx-auto aspect-[4/5] w-full min-w-0 max-w-[30rem] lg:max-h-[38rem]"
+        >
+          <div className="absolute -inset-[8%] lg:-inset-[20%]">
+            <Image
+              src="/images/studio-veil.jpg"
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 1024px) 560px, (min-width: 640px) 557px, 116vw"
+              className="object-contain opacity-70 mix-blend-multiply grayscale invert"
+            />
+            <DitherVeil
+              src="/images/studio-veil.jpg"
+              fit="contain"
+              pattern="floyd"
+              pixelSize={2}
+              levels={3}
+              inkColor="#ffffff"
+              paperColor="#111111"
+              rimColor="#404040"
+              contrast={1.1}
+              revealRadius={120}
+              softness={0.7}
+              linger={0.8}
+              wander={false}
+              clickBurst={!reduced}
+              style={{ position: "absolute", inset: 0 }}
+            />
+          </div>
         </motion.div>
       </div>
     </section>

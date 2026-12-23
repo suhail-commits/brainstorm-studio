@@ -84,7 +84,7 @@ const T_DONE = 2.5;
 /** Scrolling back to the hero replays it quicker, because it is a reminder. */
 const REPLAY_SCALE = 0.62;
 
-const SAGE = "93, 122, 99";
+const INK = "64, 64, 64";
 const STRANDS = 4;
 const SAMPLES = 60;
 const DUST = 110;
@@ -239,7 +239,7 @@ export function Constellation({ className = "" }: { className?: string }) {
           if (d.y > 1.02) d.y = -0.02;
         }
         const p = px(d);
-        ctx.fillStyle = `rgba(${SAGE}, ${d.a.toFixed(2)})`;
+        ctx.fillStyle = `rgba(${INK}, ${d.a.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, d.r, 0, Math.PI * 2);
         ctx.fill();
@@ -264,7 +264,7 @@ export function Constellation({ className = "" }: { className?: string }) {
           // Inner strands are the readable ones; outer ones are almost breath.
           const centre = 1 - Math.abs(si - (STRANDS - 1) / 2) / ((STRANDS - 1) / 2);
           ctx.lineWidth = 0.55 + centre * 0.55;
-          ctx.strokeStyle = `rgba(${SAGE}, ${(base * (0.3 + centre * 0.7) * 0.7).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(${INK}, ${(base * (0.3 + centre * 0.7) * 0.7).toFixed(3)})`;
 
           const last = Math.floor(progress * SAMPLES);
           ctx.beginPath();
@@ -285,13 +285,13 @@ export function Constellation({ className = "" }: { className?: string }) {
         const p = px({ x: dx, y: dest.y });
         const hot = hoveredRef.current === di;
 
-        ctx.fillStyle = `rgba(${SAGE}, ${(0.09 * on).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${INK}, ${(0.09 * on).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, (hot ? 26 : 20) * on, 0, Math.PI * 2);
         ctx.fill();
 
         const solid = (dest.rank === 0 ? 0.95 : 0.78) * on;
-        ctx.fillStyle = `rgba(${SAGE}, ${solid.toFixed(2)})`;
+        ctx.fillStyle = `rgba(${INK}, ${solid.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, (dest.rank === 0 ? 5.6 : 4.6) * (hot ? 1.28 : 1), 0, Math.PI * 2);
         ctx.fill();
@@ -299,11 +299,11 @@ export function Constellation({ className = "" }: { className?: string }) {
 
       // The idea. Present from the start, because it is what arrived.
       const o = px({ x: ORIGIN_X, y: ORIGIN_Y });
-      ctx.fillStyle = `rgba(${SAGE}, 0.085)`;
+      ctx.fillStyle = `rgba(${INK}, 0.085)`;
       ctx.beginPath();
       ctx.arc(o.x, o.y, 28, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = `rgba(${SAGE}, 0.95)`;
+      ctx.fillStyle = `rgba(${INK}, 0.95)`;
       ctx.beginPath();
       ctx.arc(o.x, o.y, 6.5, 0, Math.PI * 2);
       ctx.fill();

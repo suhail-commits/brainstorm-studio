@@ -1,276 +1,156 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { usePrefersReducedMotion } from "@/lib/motion";
+import { useEffect, useRef } from "react";
+import { usePrefersReducedMotion } from "../../lib/motion";
+import { processMotionRunning, processPointerResponse, processStoryFrame, PROCESS_STAGE_POSES, PROCESS_STEPS } from "../../lib/process-story";
+import { ProcessGraphic } from "./process-graphic";
+import "./process-motion.css";
+import { scrollStoryFrame } from "../../lib/scroll-story";
 
-/**
- * An idea displacing the line everyone else is standing on.
- *
- * This was five columns, a progress spine and five little node glyphs. Three
- * things were wrong with it. It was a timeline, which is a way of *listing*
- * stages rather than showing one thing become another. The glyphs were drawn
- * from the same nodes-and-edges vocabulary as the hero and the page background,
- * so the section's illustration was the wallpaper at a smaller size. And the
- * labels carried the whole story while the graphic decorated it.
- *
- * So there is one drawing now, and it is the argument.
- *
- * A dashed line runs the full width: what everyone currently expects. One point
- * on it snags -- something bothers you -- and the snag inverts into a rise. The
- * crown of that rise flattens as it is built, because a `shape` exponent takes
- * the same bump from a round swell to a plateau with a top you could stand on.
- * It then repeats outward at a fixed interval, each copy smaller and later than
- * the last, which is what one person telling another actually looks like. And
- * at the end the whole line lifts: the dashed original stays where it was, the
- * solid one settles above it, and the gap between them is the point. The final
- * stage reads "It changes what everyone else expects", so the expectation line
- * moving is not an illustration of the sentence -- it is the sentence.
- *
- * Nothing here is a node, a card, a panel or a particle. It is one stroke, one
- * dashed reference, one dot, and the area between them.
- *
- * Scroll drives it through a sticky stage rather than a pin, because the
- * section only has to hold still -- it does not need to take the scroll over
- * from the browser the way the signal rail does.
- */
-
-const STAGES = [
-  { name: "Thought", note: "Something bothers you." },
-  { name: "Idea", note: "It turns into a thing you could build." },
-  { name: "Creation", note: "You find out whether anyone else feels it." },
-  { name: "Growth", note: "The ones who did start telling other people." },
-  { name: "Impact", note: "It changes what everyone else expects." },
-] as const;
-
-const SAGE = "93, 122, 99";
-/** How far apart each retelling lands, as a share of the width. */
-const INTERVAL = 0.132;
-const ECHOES = 3;
-
-const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
-
-/** Smoothstepped 0 -> 1 between two scroll positions. */
-function ramp(p: number, a: number, b: number): number {
-  const t = clamp01((p - a) / (b - a));
-  return t * t * (3 - 2 * t);
-}
-
-/**
- * A bump whose crown flattens as `shape` rises: a round swell at 1, a plateau
- * with a flat top by 3. One function covers both "an idea" and "a thing that
- * now exists", which is why creation needs no second shape.
- */
-function bump(d: number, w: number, shape: number): number {
-  return Math.exp(-(((d / w) ** 2) ** shape));
-}
+const STATIC_PROGRESS = [.2, .68, 1] as const;
 
 export function IdeaTimeline() {
   const section = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const wrapRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
 
-  const [stage, setStage] = useState(0);
-  /** Where the scroll is, and where the drawing has eased to. */
-  const target = useRef(0);
-  const shown = useRef(0);
-
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const wrap = wrapRef.current;
-    if (!canvas || !wrap) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const root = section.current;
+    if (!root || reduced) return;
+    const host = root.querySelector<HTMLElement>(".process-scene-host");
+    const scene = host?.querySelector<HTMLElement>(".process-motion-scene");
+    if (!host || !scene) return;
+    const words = Array.from(scene.querySelectorAll<HTMLElement>("[data-process-word]"));
+    const letters = Array.from(scene.querySelectorAll<HTMLElement>("[data-process-letter]"));
+    const labels = Array.from(scene.querySelectorAll<HTMLElement>("[data-process-label]"));
+    const routes = Array.from(scene.querySelectorAll<SVGGElement>("[data-process-route]"));
+    const results = Array.from(scene.querySelectorAll<HTMLElement>("[data-process-result]"));
+    const core = scene.querySelector<HTMLElement>(".process-core");
+    const field = scene.querySelector<HTMLElement>(".process-field");
+    const captions = Array.from(root.querySelectorAll<HTMLElement>(".process-step"));
+    const targets = Array.from(scene.querySelectorAll<HTMLElement>("[data-process-hover]"));
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+    let cancelled = false, visible = !("IntersectionObserver" in window), pointerFrame = 0, previousStage = -1;
+    let media: { revert: () => void } | undefined;
 
-    const dpr = window.devicePixelRatio || 1;
-    let w = 0;
-    let h = 0;
-
-    const draw = (p: number) => {
-      ctx.clearRect(0, 0, w, h);
-
-      const y0 = h * 0.6;
-      const cx = w / 2;
-      const full = h * 0.3;
-
-      // The five stages, as overlapping ramps rather than steps.
-      const snag = ramp(p, 0, 0.12) * (1 - ramp(p, 0.12, 0.26));
-      const rise = ramp(p, 0.15, 0.42);
-      const build = ramp(p, 0.4, 0.6);
-      const spread = ramp(p, 0.56, 0.86);
-      const lift = ramp(p, 0.8, 1);
-
-      const shape = 1 + build * 2.2;
-      const width = Math.max(16, w * 0.05);
-      const gap = w * INTERVAL;
-      // As the norm rises, any one telling of it matters less.
-      const damp = 1 - 0.44 * lift;
-      const base = y0 - full * 0.42 * lift;
-
-      const field = (x: number) => {
-        let d = bump(x - cx, width, shape) * rise;
-        d -= bump(x - cx, width * 1.2, 1) * snag * 0.2;
-
-        for (let k = 1; k <= ECHOES; k++) {
-          const heard = clamp01((spread - (k - 1) * 0.26) / 0.34);
-          if (heard <= 0) break;
-          const amp = rise * 0.6 ** k * heard;
-          d += (bump(x - (cx + k * gap), width, shape) + bump(x - (cx - k * gap), width, shape)) * amp;
-        }
-        return d * damp;
-      };
-
-      const yAt = (x: number) => base - full * field(x);
-      const trace = () => {
-        ctx.beginPath();
-        ctx.moveTo(0, yAt(0));
-        for (let x = 2; x <= w; x += 2) ctx.lineTo(x, yAt(x));
-      };
-
-      // What everyone expects, before any of this.
-      ctx.setLineDash([2, 7]);
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(${SAGE}, 0.4)`;
-      ctx.beginPath();
-      ctx.moveTo(0, y0);
-      ctx.lineTo(w, y0);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // The displacement itself, as an area rather than an outline.
-      trace();
-      ctx.lineTo(w, y0);
-      ctx.lineTo(0, y0);
-      ctx.closePath();
-      ctx.fillStyle = `rgba(${SAGE}, 0.06)`;
-      ctx.fill();
-
-      // The line as it now is.
-      trace();
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = `rgba(${SAGE}, 0.9)`;
-      ctx.stroke();
-
-      // Where it started. The hairline is the measurement, not decoration.
-      const oy = yAt(cx);
-      if (rise > 0.02) {
-        ctx.setLineDash([2, 4]);
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = `rgba(${SAGE}, 0.26)`;
-        ctx.beginPath();
-        ctx.moveTo(cx, y0);
-        ctx.lineTo(cx, oy);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      ctx.fillStyle = `rgba(${SAGE}, 0.1)`;
-      ctx.beginPath();
-      ctx.arc(cx, oy, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = `rgba(${SAGE}, 0.95)`;
-      ctx.beginPath();
-      ctx.arc(cx, oy, 3.6, 0, Math.PI * 2);
-      ctx.fill();
+    const resetPointer = () => {
+      cancelAnimationFrame(pointerFrame); pointerFrame = 0;
+      targets.forEach((target) => { target.style.removeProperty("--process-px"); target.style.removeProperty("--process-py"); delete target.dataset.near; });
+      routes.forEach((route) => { delete route.dataset.near; });
     };
-
-    const resize = () => {
-      w = wrap.offsetWidth;
-      h = wrap.offsetHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // Assigning canvas.width clears it; under reduced motion nothing repaints.
-      if (reduced) draw(1);
+    const updateRunning = () => {
+      const running = processMotionRunning(visible, document.hidden, reduced) && root.dataset.animated === "true";
+      root.dataset.running = String(running);
+      if (!running) resetPointer();
     };
+    const observer = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting); updateRunning();
+    }, { threshold: .02 }) : null;
+    observer?.observe(root);
+    document.addEventListener("visibilitychange", updateRunning);
+    fine.addEventListener("change", resetPointer);
 
-    resize();
-    window.addEventListener("resize", resize);
-
-    let frame = 0;
-    let trigger: { kill: () => void } | undefined;
-    let cancelled = false;
-
-    if (reduced) {
-      setStage(STAGES.length - 1);
-      draw(1);
-    } else {
-      const loop = () => {
-        shown.current += (target.current - shown.current) * 0.12;
-        draw(shown.current);
-        frame = requestAnimationFrame(loop);
-      };
-      frame = requestAnimationFrame(loop);
-
-      void (async () => {
-        const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
-          import("gsap"),
-          import("gsap/ScrollTrigger"),
-        ]);
-        if (cancelled || !section.current) return;
-
-        gsap.registerPlugin(ScrollTrigger);
-        trigger = ScrollTrigger.create({
-          trigger: section.current,
-          start: "top top",
-          end: "bottom bottom",
-          onUpdate: (self) => {
-            target.current = self.progress;
-            const next = Math.min(STAGES.length - 1, Math.floor(self.progress * STAGES.length));
-            setStage((current) => (current === next ? current : next));
-          },
+    const pointerMove = (event: PointerEvent) => {
+      if (!fine.matches || root.dataset.running !== "true" || pointerFrame) return;
+      const { clientX, clientY } = event;
+      pointerFrame = requestAnimationFrame(() => {
+        pointerFrame = 0;
+        routes.forEach((route) => { delete route.dataset.near; });
+        targets.forEach((target) => {
+          const parent = target.closest<HTMLElement>(".process-core,.process-research-position,.process-result");
+          const box = target.getBoundingClientRect();
+          const pose = processPointerResponse(clientX - box.left - box.width / 2, clientY - box.top - box.height / 2);
+          const near = Number(parent?.style.opacity ?? 0) > .5 && pose.strength > .08;
+          target.style.setProperty("--process-px", near ? `${pose.x}px` : "0px");
+          target.style.setProperty("--process-py", near ? `${pose.y}px` : "0px");
+          target.dataset.near = String(near);
+          const route = routes.find((route) => route.dataset.processRoute === target.dataset.processHover);
+          if (route) route.dataset.near = String(near);
         });
-      })();
-    }
+      });
+    };
+    host.addEventListener("pointermove", pointerMove);
+    host.addEventListener("pointerleave", resetPointer);
 
+    const paint = (progress: number) => {
+      const frame = processStoryFrame(progress);
+      if (frame.stage !== previousStage) { previousStage = frame.stage; resetPointer(); }
+      words.forEach((word, index) => { word.style.opacity = String(frame.sentence[index] ?? 0); });
+      if (core) { core.style.opacity = String(frame.core.opacity); core.style.transform = `translate(-50%, -50%) scale(${frame.core.scale})`; }
+      letters.forEach((letter, index) => {
+        const pose = frame.letters[index]!;
+        letter.style.transform = `translate(${pose.x}px, ${pose.y}px) rotate(${pose.rotation}deg)`;
+      });
+      labels.forEach((label, index) => {
+        const pose = frame.routes[index]!;
+        label.style.left = `${pose.x / 10}%`; label.style.top = `${pose.y / 6}%`; label.style.opacity = String(pose.opacity);
+      });
+      routes.forEach((route, index) => {
+        const pose = frame.routes[index]!;
+        route.style.opacity = String(pose.lineOpacity);
+        route.querySelectorAll("path").forEach((path) => path.setAttribute("d", pose.path));
+        const line = route.querySelector<SVGPathElement>(".process-route-line");
+        if (line) line.style.strokeDashoffset = String(1 - pose.draw);
+      });
+      results.forEach((result, index) => {
+        const pose = frame.results[index]!;
+        result.style.opacity = String(pose.opacity); result.style.transform = `translate(-50%, -50%) translateY(${pose.y}px)`;
+      });
+      if (field) field.style.opacity = String(frame.field);
+    };
+    const restore = () => {
+      delete root.dataset.animated; delete root.dataset.layout; delete root.dataset.running;
+      host.hidden = true; resetPointer();
+      captions.forEach((caption) => { caption.style.removeProperty("opacity"); caption.style.removeProperty("transform"); caption.removeAttribute("aria-current"); });
+    };
+    void (async () => {
+      try {
+        const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger"), document.fonts.ready]);
+        if (cancelled) return;
+        gsap.registerPlugin(ScrollTrigger);
+        const mm = gsap.matchMedia(root); media = mm;
+        mm.add("(min-width: 1024px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)", () => {
+          // Short/narrow screens retain all three readable static illustrations.
+          root.dataset.animated = "true"; root.dataset.layout = "pinned";
+          host.hidden = false; updateRunning();
+          let activeStage = -1;
+          const render = (scroll: number) => {
+            const frame = scrollStoryFrame(scroll, PROCESS_STAGE_POSES);
+            paint(frame.progress);
+            const stage = Math.max(0, frame.stage - 1);
+            if (activeStage === stage) return;
+            activeStage = stage;
+            captions.forEach((caption, index) => {
+              if (index === stage) caption.setAttribute("aria-current", "step"); else caption.removeAttribute("aria-current");
+            });
+          };
+          const trigger = ScrollTrigger.create({
+            trigger: root, start: "top top",
+            end: () => `+=${Math.max(1, root.offsetHeight - (root.querySelector<HTMLElement>(".process-stage")?.offsetHeight ?? 0))}`,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => render(self.progress),
+            onRefresh: (self) => render(self.progress),
+          });
+          render(trigger.progress);
+          const refresh = requestAnimationFrame(() => ScrollTrigger.refresh());
+          return () => { cancelAnimationFrame(refresh); trigger.kill(); restore(); };
+        });
+      } catch { media?.revert(); restore(); }
+    })();
     return () => {
-      cancelled = true;
-      if (frame) cancelAnimationFrame(frame);
-      trigger?.kill();
-      window.removeEventListener("resize", resize);
+      cancelled = true; observer?.disconnect(); document.removeEventListener("visibilitychange", updateRunning);
+      fine.removeEventListener("change", resetPointer); host.removeEventListener("pointermove", pointerMove); host.removeEventListener("pointerleave", resetPointer);
+      media?.revert(); restore();
     };
   }, [reduced]);
 
-  return (
-    <section ref={section} className={reduced ? "relative" : "relative h-[190svh]"}>
-      <div className={reduced ? "" : "sticky top-0"}>
-        <div className="mx-auto flex min-h-svh w-full max-w-[76rem] flex-col justify-center px-6 py-24 lg:px-10">
-          <p className="text-marker text-center">How an idea travels</p>
-          <h2 className="text-display-2 mx-auto mt-6 max-w-[16ch] text-center text-balance">
-            Every one of them starts the same way.
-          </h2>
-
-          <div
-            ref={wrapRef}
-            className="relative mt-14 h-[clamp(190px,30svh,340px)] w-full"
-            aria-hidden
-          >
-            <canvas ref={canvasRef} className="size-full" />
-          </div>
-
-          {/*
-            Every stage stays in the document in order, so the sequence is
-            readable without the scroll. Only one is visible at a time.
-          */}
-          <ol className="relative mt-10 h-32">
-            {STAGES.map((item, i) => (
-              <li
-                key={item.name}
-                className="absolute inset-x-0 top-0 text-center transition-opacity duration-500 ease-out"
-                style={{ opacity: stage === i ? 1 : 0 }}
-              >
-                <p className="text-display-3">{item.name}</p>
-                <p className="mx-auto mt-4 max-w-[40ch] text-support text-[var(--color-ink-soft)]">
-                  {item.note}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-    </section>
-  );
+  return <section id="how-it-works" ref={section} className="landing-process kinetic-process relative scroll-mt-24" aria-labelledby="process-heading">
+    <div className="process-stage"><div className="process-content">
+      <h2 id="process-heading" className="text-display-2">How it works</h2>
+      <div className="process-scene-host" hidden><ProcessGraphic shared /></div>
+      <ol className="process-steps">{PROCESS_STEPS.map((text, index) => <li key={text} className="process-step">
+        <div className="process-static-visual"><ProcessGraphic progress={STATIC_PROGRESS[index]} /></div>
+        <p><span className="process-step-number">0{index + 1}</span>{text}</p>
+      </li>)}</ol>
+    </div></div>
+  </section>;
 }

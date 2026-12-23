@@ -24,8 +24,8 @@ import { usePrefersReducedMotion } from "@/lib/motion";
  *
  * Tuned for the hero, where nothing covers it, the field disappears everywhere
  * else. So the count is high enough that a useful number survive the gaps, and
- * the alpha floor is above the visible threshold rather than at it: 0.4 gives a
- * luminance gap of about 53 against ivory, where 0.2 gave 27 and read as blank.
+ * the alpha floor is above the visible threshold rather than at it. Neutral
+ * charcoal dots keep the texture visible against the white ground.
  *
  * Clustering is on. A third of the particles drift toward three slow-moving
  * points, and the ones that end up near each other get a faint line for as long
@@ -34,9 +34,35 @@ import { usePrefersReducedMotion } from "@/lib/motion";
  * illustration, both of which said "thinking" so loudly and so immediately that
  * there was nothing left to notice.
  */
-export function ParticleField() {
+/**
+ * `quiet` is the workspace's setting: the same field, a third of the density,
+ * half the contrast and no clustering.
+ *
+ * Same visual DNA, dialled down -- because the landing page's job is to be
+ * atmospheric and the workspace's job is to be read over. The linking lines go
+ * entirely: they are the most eye-catching thing the field does, and anything
+ * that catches the eye behind a paragraph of evidence is working against it.
+ */
+export function ParticleField({ quiet = false }: { quiet?: boolean }) {
   const reduced = usePrefersReducedMotion();
   if (reduced) return null;
+
+  if (quiet) {
+    return (
+      <Particles
+        className="fixed inset-0 z-[2]"
+        quantity={54}
+        staticity={110}
+        ease={90}
+        size={1}
+        color="#404040"
+        alphaRange={[0.16, 0.34]}
+        vy={-0.006}
+        linkDistance={0}
+        linkAlpha={0}
+      />
+    );
+  }
 
   return (
     <Particles
@@ -45,7 +71,7 @@ export function ParticleField() {
       staticity={80}
       ease={70}
       size={1.2}
-      color="#5D7A63"
+      color="#404040"
       alphaRange={[0.4, 0.85]}
       vy={-0.012}
       cluster

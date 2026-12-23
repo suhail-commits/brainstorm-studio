@@ -77,6 +77,22 @@ beforeEach(() => {
 });
 
 describe("run", () => {
+  it("refreshes legacy research and passes unresolved questions through the pure rubric", async () => {
+    const store = new MemoryStore();
+    const old = await run({ ideaText: "a scheduling tool" }, deps({ store }));
+    const freshDeps = deps({ store, research: { session: () => ({
+      creditsReserved: 0, creditLimit: 20,
+      search: async () => [], extract: async () => [],
+    }) } });
+    const result = await run({ ideaText: "a scheduling tool" }, freshDeps, emit);
+    expect(result.market.id).toBe(old.market.id);
+    expect(result.dossier.research?.stopReason).toBe("no_progress");
+    expect(result.verdict.scores.unresolvedCriticalQuestions).toBe(4);
+    expect(result.verdict.verdict).toBe("GO_FIND_OUT");
+    const stages = events.filter((event) => event.type === "stage_start").map((event) => event.stage);
+    expect(stages).toEqual(["interview", "canonicalize", "gather", "extract", "judge"]);
+    expect((await store.dossier(result.market.id))?.research).toEqual(result.dossier.research);
+  });
   it("produces a verdict end to end", async () => {
     const result = await run({ ideaText: "a better scheduling tool" }, deps(), emit);
     expect(result.verdict.verdict).toBeTruthy();
