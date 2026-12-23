@@ -1,10 +1,10 @@
 "use client";
 
-import type { Evidence } from "@rc/shared";
+import type { Evidence } from "@brainstorm/shared";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
-import { reveal, usePrefersReducedMotion } from "@/lib/motion";
+import { reveal, usePrefersReducedMotion } from "@/lib/landing/motion";
 import { formatDate, SOURCE_LABEL } from "@/lib/verdict";
 
 export function GlassPanel({

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { buildModels, converse } from "@rc/engine";
-import { CARD_LABEL, WorkspaceRun, WorkspaceIdea, interviewProgress, type MessageInput, type WorkspaceState } from "@rc/shared";
+import { buildModels, converse } from "@brainstorm/engine";
+import { CARD_LABEL, WorkspaceRun, WorkspaceIdea, interviewProgress, type MessageInput, type WorkspaceState } from "@brainstorm/shared";
 import { getWorkspace, updateWorkspace, snapshot, researchConfigured, insertRun, StudioError } from "./studio-db";
 import { dispatchResearch, markResearchFailed } from "./studio-jobs";
 

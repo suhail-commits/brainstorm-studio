@@ -1,4 +1,4 @@
-import { RunInputSchema } from "@rc/shared";
+import { RunInputSchema } from "@brainstorm/shared";
 import { assertSameOrigin, ownerId, safeError, snapshot, StudioError } from "@/lib/server/studio-db";
 import { startResearch } from "@/lib/server/studio-service";
 export const runtime = "nodejs";

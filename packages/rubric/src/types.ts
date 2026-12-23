@@ -5,7 +5,7 @@ import type {
   MarketShape,
   SourceId,
   ResearchReport,
-} from "@rc/shared";
+} from "@brainstorm/shared";
 
 /**
  * Everything the rubric is allowed to see. Note what is absent: no model, no

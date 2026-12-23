@@ -1,4 +1,4 @@
-import type { Evidence, SourceId } from "@rc/shared";
+import type { Evidence, SourceId } from "@brainstorm/shared";
 import { RECENCY_HALF_LIFE_MONTHS, SOURCE_WEIGHT } from "./constants.js";
 
 const MS_PER_MONTH = 1000 * 60 * 60 * 24 * 30.44;

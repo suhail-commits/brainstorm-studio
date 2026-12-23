@@ -1,4 +1,4 @@
-import { IdeaCardKey, INTERVIEW_REPLY_LIMIT, WorkspaceIdea, WorkspaceInterview, interviewProgress, type WorkspaceState, type WorkspaceRun, type WorkspaceMessage } from "@rc/shared";
+import { IdeaCardKey, INTERVIEW_REPLY_LIMIT, WorkspaceIdea, WorkspaceInterview, interviewProgress, type WorkspaceState, type WorkspaceRun, type WorkspaceMessage } from "@brainstorm/shared";
 import { enforceCitations } from "./citations.js";
 import { parseJson, type LanguageModel } from "./model.js";
 

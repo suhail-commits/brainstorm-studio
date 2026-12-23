@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DOG_DOSSIER, DOG_VALIDATION } from "../fixtures/sample";
+import { DOG_DOSSIER, DOG_VALIDATION } from "../../fixtures/sample";
 import { dogWalkingExample, SAMPLE_REVIEW } from "./example-story";
 
 describe("dog-walking sample evidence", () => {

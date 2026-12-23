@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { buildModels, presentIdea, type ModelRequest } from "@rc/engine";
-import { abortable } from "@rc/sources";
-import { sameWorkspaceIdea, type WorkspaceIdea } from "@rc/shared";
+import { buildModels, presentIdea, type ModelRequest } from "@brainstorm/engine";
+import { abortable } from "@brainstorm/sources";
+import { sameWorkspaceIdea, type WorkspaceIdea } from "@brainstorm/shared";
 import { assertSameOrigin, ownerId, getWorkspace, updateWorkspace, safeError } from "@/lib/server/studio-db";
 
 export const runtime = "nodejs";

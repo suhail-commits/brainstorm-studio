@@ -1,6 +1,6 @@
 import { assertSameOrigin, ownerId, snapshot, updateWorkspace, safeError, StudioError } from "@/lib/server/studio-db";
-import { ideaMap } from "@/lib/idea-map";
-import { LEGACY_MAP_POSITION_PREFIX, MAP_POSITION_PREFIX } from "@/lib/workspace-layout";
+import { ideaMap } from "@/lib/workspace/idea-map";
+import { LEGACY_MAP_POSITION_PREFIX, MAP_POSITION_PREFIX } from "@/lib/workspace/workspace-layout";
 type Context = { params: Promise<{ id: string }> };
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

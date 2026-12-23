@@ -23,16 +23,16 @@ importers:
 
   apps/web:
     dependencies:
-      '@rc/engine':
+      '@brainstorm/engine':
         specifier: workspace:*
         version: link:../../packages/engine
-      '@rc/rubric':
+      '@brainstorm/rubric':
         specifier: workspace:*
         version: link:../../packages/rubric
-      '@rc/shared':
+      '@brainstorm/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@rc/sources':
+      '@brainstorm/sources':
         specifier: workspace:*
         version: link:../../packages/sources
       cobe:
@@ -84,10 +84,10 @@ importers:
 
   packages/cli:
     dependencies:
-      '@rc/engine':
+      '@brainstorm/engine':
         specifier: workspace:*
         version: link:../engine
-      '@rc/shared':
+      '@brainstorm/shared':
         specifier: workspace:*
         version: link:../shared
 
@@ -96,19 +96,19 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^0.71.0
         version: 0.71.2(zod@3.25.76)
-      '@rc/rubric':
+      '@brainstorm/rubric':
         specifier: workspace:*
         version: link:../rubric
-      '@rc/shared':
+      '@brainstorm/shared':
         specifier: workspace:*
         version: link:../shared
-      '@rc/sources':
+      '@brainstorm/sources':
         specifier: workspace:*
         version: link:../sources
 
   packages/rubric:
     dependencies:
-      '@rc/shared':
+      '@brainstorm/shared':
         specifier: workspace:*
         version: link:../shared
 
@@ -120,7 +120,7 @@ importers:
 
   packages/sources:
     dependencies:
-      '@rc/shared':
+      '@brainstorm/shared':
         specifier: workspace:*
         version: link:../shared
 

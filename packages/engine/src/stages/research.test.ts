@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ResearchReport, type IdeaSpec, type RawItem, type ResearchFinding } from "@rc/shared";
-import { PublicResearchSources, ResearchLimit, type ResearchSearchOptions, type ResearchProvider } from "@rc/sources";
+import { ResearchReport, type IdeaSpec, type RawItem, type ResearchFinding } from "@brainstorm/shared";
+import { PublicResearchSources, ResearchLimit, type ResearchSearchOptions, type ResearchProvider } from "@brainstorm/sources";
 import { parseJson, type LanguageModel, type ModelRequest } from "../model.js";
 import { research, coverageFor, independentDiscussion, sourcePreference, sourceRoleFor, uniqueItems, type ResearchCheckpoint } from "./research.js";
 import { ResearchBudget, sourcePassages, selectedQuote, publisherMatches, type SourcePassage, type ReadingRow } from "./research-reading.js";

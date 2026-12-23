@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import type { MapCard } from "@/lib/idea-map";
-import { captureMapPointer, centerMapCamera, fitMapCamera, mapConnectionActive, mapPositionId, resizeMapCamera } from "@/lib/workspace-layout";
-import { researchSourceLabel } from "../research-summary";
+import type { MapCard } from "@/lib/workspace/idea-map";
+import { captureMapPointer, centerMapCamera, fitMapCamera, mapConnectionActive, mapPositionId, resizeMapCamera } from "@/lib/workspace/workspace-layout";
+import { researchSourceLabel } from "./research-summary";
 
 export function IdeaBoard({ cards, positions, onPosition, onSelect, rightInset = 0 }: {
   cards: MapCard[]; positions: Record<string, { x: number; y: number }>;

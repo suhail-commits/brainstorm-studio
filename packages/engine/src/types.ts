@@ -1,5 +1,5 @@
-import type { Dossier, IdeaSpec, SourceId, TraceEvent, Validation } from "@rc/shared";
-import type { Fetcher, SourceAdapter, ResearchProvider } from "@rc/sources";
+import type { Dossier, IdeaSpec, SourceId, TraceEvent, Validation } from "@brainstorm/shared";
+import type { Fetcher, SourceAdapter, ResearchProvider } from "@brainstorm/sources";
 import type { Models } from "./model.js";
 
 export interface MarketRecord {
@@ -63,11 +63,11 @@ export interface RunResult {
   spec: IdeaSpec;
   market: MarketRecord;
   dossier: Dossier;
-  verdict: import("@rc/shared").Validation;
+  verdict: import("@brainstorm/shared").Validation;
   adapterStatuses: Partial<Record<SourceId, AdapterStatusValue>>;
 }
 
-type AdapterStatusValue = import("@rc/shared").AdapterStatus;
+type AdapterStatusValue = import("@brainstorm/shared").AdapterStatus;
 
 export type Emit = (event: TraceEvent) => void;
 

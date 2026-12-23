@@ -1,5 +1,5 @@
-import type { RunResult } from "@rc/engine";
-import type { Evidence, TraceEvent, Verdict } from "@rc/shared";
+import type { RunResult } from "@brainstorm/engine";
+import type { Evidence, TraceEvent, Verdict } from "@brainstorm/shared";
 
 const useColor = process.stdout.isTTY && !process.env.NO_COLOR;
 const wrap = (code: string) => (s: string) => (useColor ? `[${code}m${s}[0m` : s);

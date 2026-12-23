@@ -1,4 +1,4 @@
-import type { RawItem } from "@rc/shared";
+import type { RawItem } from "@brainstorm/shared";
 import { abortable } from "./tavily.js";
 import { toPlainText } from "./adapters/hn.js";
 

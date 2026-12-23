@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { WorkspaceState } from "@rc/shared";
-import { buildModels, presentIdea } from "@rc/engine";
+import { WorkspaceState } from "@brainstorm/shared";
+import { buildModels, presentIdea } from "@brainstorm/engine";
 import { getWorkspace, updateWorkspace } from "@/lib/server/studio-db";
 import { POST } from "./route";
 
-vi.mock("@rc/engine", async (original) => ({ ...await original<typeof import("@rc/engine")>(), buildModels: vi.fn(), presentIdea: vi.fn() }));
+vi.mock("@brainstorm/engine", async (original) => ({ ...await original<typeof import("@brainstorm/engine")>(), buildModels: vi.fn(), presentIdea: vi.fn() }));
 vi.mock("@/lib/server/studio-db", () => ({ assertSameOrigin: vi.fn(), ownerId: vi.fn(async () => "owner"), getWorkspace: vi.fn(), updateWorkspace: vi.fn(),
   safeError: (error: unknown) => Response.json({ error: error instanceof Error ? error.message : "Failed" }, { status: 503 }) }));
 let workspace: WorkspaceState;

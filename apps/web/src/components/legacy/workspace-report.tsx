@@ -1,8 +1,8 @@
 "use client";
 
-import type { Scores, TraceEvent, Validation } from "@rc/shared";
+import type { Scores, TraceEvent, Validation } from "@brainstorm/shared";
 import { SOURCE_LABEL, VERDICT_STYLE } from "@/lib/verdict";
-import { readSources, readStages } from "@/lib/pipeline-graph";
+import { readSources, readStages } from "@/lib/workspace/pipeline-graph";
 import { type Phase, QUESTIONS } from "./validator";
 
 /**

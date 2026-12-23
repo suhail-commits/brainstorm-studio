@@ -1,5 +1,5 @@
 {
-  "name": "@rc/cli",
+  "name": "@brainstorm/cli",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@rc/engine": "workspace:*",
-    "@rc/shared": "workspace:*"
+    "@brainstorm/engine": "workspace:*",
+    "@brainstorm/shared": "workspace:*"
   }
 }

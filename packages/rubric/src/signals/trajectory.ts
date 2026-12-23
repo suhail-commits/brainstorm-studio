@@ -1,4 +1,4 @@
-import type { Evidence } from "@rc/shared";
+import type { Evidence } from "@brainstorm/shared";
 import { clamp } from "../weights.js";
 
 export interface TrajectorySignal {

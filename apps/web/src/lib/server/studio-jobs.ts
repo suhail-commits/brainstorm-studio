@@ -1,7 +1,7 @@
 import { Inngest } from "inngest";
-import { buildModels, research, mergeResearch, assessResearch, buildMapInsights, tokenize, type ResearchCheckpoint } from "@rc/engine";
-import { TavilyResearch, ResearchLimit, ResearchSourceError, abortable } from "@rc/sources";
-import { Dossier, Validation, WorkspaceRun, ideaText, isActiveRun, type ResearchArea, type ResearchStopReason } from "@rc/shared";
+import { buildModels, research, mergeResearch, assessResearch, buildMapInsights, tokenize, type ResearchCheckpoint } from "@brainstorm/engine";
+import { TavilyResearch, ResearchLimit, ResearchSourceError, abortable } from "@brainstorm/sources";
+import { Dossier, Validation, WorkspaceRun, ideaText, isActiveRun, type ResearchArea, type ResearchStopReason } from "@brainstorm/shared";
 import { db, getRun, updateRun, updateWorkspace, finishRun } from "./studio-db";
 import { creditAccounting, reservedCredits } from "./studio-credits";
 

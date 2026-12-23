@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   // Workspace packages ship TypeScript source rather than build output.
-  transpilePackages: ["@rc/shared", "@rc/rubric", "@rc/sources", "@rc/engine"],
+  transpilePackages: ["@brainstorm/shared", "@brainstorm/rubric", "@brainstorm/sources", "@brainstorm/engine"],
 
   webpack: (config) => {
     /*
@@ -11,7 +11,7 @@ const config: NextConfig = {
      * tsx and vitest resolve that themselves; webpack needs telling.
      *
      * This only became load-bearing when apps/web started importing runtime
-     * code from @rc/engine - before that it took types only, which the
+     * code from @brainstorm/engine - before that it took types only, which the
      * compiler erases before webpack ever sees them.
      */
     config.resolve.extensionAlias = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WorkspaceIdea, type ResearchReport } from "@rc/shared";
+import { WorkspaceIdea, type ResearchReport } from "@brainstorm/shared";
 import { buildMapInsights } from "./map-insights.js";
 import { BrokenModel, FakeModel } from "./model.js";
 

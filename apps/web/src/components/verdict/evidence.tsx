@@ -1,4 +1,4 @@
-import type { Evidence } from "@rc/shared";
+import type { Evidence } from "@brainstorm/shared";
 import { formatDate, SOURCE_LABEL } from "@/lib/verdict";
 
 const KIND_LABEL: Record<Evidence["kind"], string> = {

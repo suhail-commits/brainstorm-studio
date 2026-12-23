@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import {
   ResearchFinding, RawItem as RawItemSchema, ResearchQuestion as QuestionSchema, Evidence, Competitor,
   type IdeaSpec, type RawItem, type ResearchQuestion, type ResearchReport, type ResearchStopReason, type ResearchArea,
-} from "@rc/shared";
-import { abortable, PublicResearchSources, ResearchLimit, ResearchSourceError, type ResearchProvider, type ResearchSearchOptions } from "@rc/sources";
+} from "@brainstorm/shared";
+import { abortable, PublicResearchSources, ResearchLimit, ResearchSourceError, type ResearchProvider, type ResearchSearchOptions } from "@brainstorm/sources";
 import { parseJson, type LanguageModel } from "../model.js";
 import type { Emit } from "../types.js";
 import { extract, findCompetitors, quoteAppearsIn, type ExtractResult } from "./extract.js";

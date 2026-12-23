@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { WorkspaceSnapshot, WorkspaceState, isActiveRun, type IdeaCardKey } from "@rc/shared";
+import { WorkspaceSnapshot, WorkspaceState, isActiveRun, type IdeaCardKey } from "@brainstorm/shared";
 
 export async function studioRequest(path: string, init?: RequestInit) {
   const response = await fetch(path, { ...init, headers: { "Content-Type": "application/json", ...init?.headers }, cache: "no-store" });

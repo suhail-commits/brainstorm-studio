@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Dossier, type ResearchReport } from "@rc/shared";
+import { Dossier, type ResearchReport } from "@brainstorm/shared";
 import { mergeResearch } from "./workspace-research.js";
 
 const report = (): ResearchReport => ({ version: 1, questions: [{ id: "funding", area: "money", question: "What was announced?", critical: false,

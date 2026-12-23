@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { getWorldMode, getWorldModeOnServer, subscribeWorld } from "@/lib/world-stage";
+import { getWorldMode, getWorldModeOnServer, subscribeWorld } from "@/lib/landing/world-stage";
 
 const LINKS = [
   { label: "How it works", href: "#how-it-works" },

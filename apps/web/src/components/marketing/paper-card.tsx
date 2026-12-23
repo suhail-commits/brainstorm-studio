@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { paperScrollFold } from "../../lib/paper-scroll";
+import { paperScrollFold } from "../../lib/landing/paper-scroll";
 
 const PaperCrumple = dynamic(() => import("../react-bits/PaperCrumple"), {
   ssr: false,

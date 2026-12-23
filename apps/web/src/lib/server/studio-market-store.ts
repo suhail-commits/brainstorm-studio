@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { Dossier, Validation } from "@rc/shared";
-import type { MarketStore, MarketRecord } from "@rc/engine";
+import { Dossier, Validation } from "@brainstorm/shared";
+import type { MarketStore, MarketRecord } from "@brainstorm/engine";
 import { db } from "./studio-db";
 
 /** The web shares the same persisted reports across all server instances. */

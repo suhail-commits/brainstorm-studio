@@ -1,4 +1,4 @@
-import type { AdapterStatus, Confidence, Evidence, SourceId } from "@rc/shared";
+import type { AdapterStatus, Confidence, Evidence, SourceId } from "@brainstorm/shared";
 import {
   HIGH_AGREEMENT,
   HIGH_COVERAGE,

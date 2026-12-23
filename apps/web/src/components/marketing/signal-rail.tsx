@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePrefersReducedMotion } from "@/lib/motion";
+import { usePrefersReducedMotion } from "@/lib/landing/motion";
 import { PaperCard } from "./paper-card";
 
 const SIGNALS = [

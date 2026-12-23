@@ -10,7 +10,7 @@ import {
   subscribeWorld,
   veilNode,
   worldNode,
-} from "@/lib/world-stage";
+} from "@/lib/landing/world-stage";
 
 /**
  * The globe, hoisted out of the page that used to own it.

@@ -1,5 +1,5 @@
 {
-  "name": "@rc/web",
+  "name": "@brainstorm/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,10 +10,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@rc/engine": "workspace:*",
-    "@rc/rubric": "workspace:*",
-    "@rc/shared": "workspace:*",
-    "@rc/sources": "workspace:*",
+    "@brainstorm/engine": "workspace:*",
+    "@brainstorm/rubric": "workspace:*",
+    "@brainstorm/shared": "workspace:*",
+    "@brainstorm/sources": "workspace:*",
     "cobe": "^2.0.1",
     "framer-motion": "^13.2.0",
     "gsap": "^3.15.0",

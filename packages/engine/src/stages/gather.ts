@@ -1,5 +1,5 @@
-import type { AdapterStatus, IdeaSpec, RawItem, SourceId } from "@rc/shared";
-import { gather as runAdapters, type Fetcher, type SourceAdapter } from "@rc/sources";
+import type { AdapterStatus, IdeaSpec, RawItem, SourceId } from "@brainstorm/shared";
+import { gather as runAdapters, type Fetcher, type SourceAdapter } from "@brainstorm/sources";
 import type { Emit } from "../types.js";
 
 export interface GatherResult {

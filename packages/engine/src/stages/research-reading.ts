@@ -1,4 +1,4 @@
-import type { RawItem, ResearchFinding } from "@rc/shared";
+import type { RawItem, ResearchFinding } from "@brainstorm/shared";
 import { parseJson, type LanguageModel } from "../model.js";
 
 export const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();

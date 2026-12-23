@@ -1,4 +1,4 @@
-import type { Scores } from "@rc/shared";
+import type { Scores } from "@brainstorm/shared";
 import { describe, expect, it } from "vitest";
 import {
   COMPLAINT_RATIO_HIGH,

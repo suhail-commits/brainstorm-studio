@@ -1,4 +1,4 @@
-import type { Evidence } from "@rc/shared";
+import type { Evidence } from "@brainstorm/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   competitor,

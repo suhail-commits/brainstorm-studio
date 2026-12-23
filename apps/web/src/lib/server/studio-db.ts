@@ -2,7 +2,7 @@ import { connectStudioSql, type StudioSql } from "./studio-sql";
 import { STUDIO_SCHEMA } from "./studio-schema";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
-import { WorkspaceState, WorkspaceRun, isActiveRun, type WorkspaceSnapshot, type ResearchReport, type MapInsight } from "@rc/shared";
+import { WorkspaceState, WorkspaceRun, isActiveRun, type WorkspaceSnapshot, type ResearchReport, type MapInsight } from "@brainstorm/shared";
 
 let connection: StudioSql | undefined;
 let initialization: Promise<unknown> | undefined;

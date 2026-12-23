@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
-import { WorkspaceRun } from "@rc/shared";
-import * as engine from "@rc/engine";
+import { WorkspaceRun } from "@brainstorm/shared";
+import * as engine from "@brainstorm/engine";
 import { db, digest, createWorkspace, getWorkspace, updateWorkspace, snapshot, insertRun, requestStop, updateRun, getRun } from "./studio-db";
 import { creditAccounting, reservedCredits } from "./studio-credits";
 import { executeResearch } from "./studio-jobs";

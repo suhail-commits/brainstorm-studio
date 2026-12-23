@@ -1,7 +1,7 @@
 "use client";
 
 import { Particles } from "@/components/magic/particles";
-import { usePrefersReducedMotion } from "@/lib/motion";
+import { usePrefersReducedMotion } from "@/lib/landing/motion";
 
 /**
  * The particle layer, for the whole app.

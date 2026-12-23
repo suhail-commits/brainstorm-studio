@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { PROCESS_STEPS, RESEARCH_PATHS } from "../../lib/process-story";
+import { PROCESS_STEPS, RESEARCH_PATHS } from "../../lib/landing/process-story";
 import { IdeaTimeline } from "./timeline";
 
 describe("process story before animation initializes", () => {

@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { MarketMatch, SampleBadge } from "./chrome";
-import { ResearchSummary } from "./research-summary";
+import { MarketMatch, SampleBadge } from "../verdict/chrome";
+import { ResearchSummary } from "../studio/research-summary";
 import { evidenceById, parseProse, SOURCE_LABEL, STRENGTH_LABEL, VERDICT_STYLE } from "@/lib/verdict";
-import type { Dossier, Evidence, Validation } from "@rc/shared";
+import type { Dossier, Evidence, Validation } from "@brainstorm/shared";
 const LABEL = "text-[12px] tracking-[0.08em] text-[var(--color-ink-faint)] uppercase";
 function Quote({ row }: { row: Evidence }) {
   const [open, setOpen] = useState(false);

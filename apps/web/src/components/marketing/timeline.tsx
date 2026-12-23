@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePrefersReducedMotion } from "../../lib/motion";
-import { processMotionRunning, processPointerResponse, processStoryFrame, PROCESS_STAGE_POSES, PROCESS_STEPS } from "../../lib/process-story";
+import { usePrefersReducedMotion } from "../../lib/landing/motion";
+import { processMotionRunning, processPointerResponse, processStoryFrame, PROCESS_STAGE_POSES, PROCESS_STEPS } from "../../lib/landing/process-story";
 import { ProcessGraphic } from "./process-graphic";
 import "./process-motion.css";
-import { scrollStoryFrame } from "../../lib/scroll-story";
+import { scrollStoryFrame } from "../../lib/landing/scroll-story";
 
 const STATIC_PROGRESS = [.2, .68, 1] as const;
 

@@ -1,4 +1,4 @@
-import { MessageInput } from "@rc/shared";
+import { MessageInput } from "@brainstorm/shared";
 import { assertSameOrigin, ownerId, safeError, StudioError } from "@/lib/server/studio-db";
 import { sendMessage } from "@/lib/server/studio-service";
 export const runtime = "nodejs";

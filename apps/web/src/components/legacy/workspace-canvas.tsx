@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { TraceEvent, Validation } from "@rc/shared";
+import type { TraceEvent, Validation } from "@brainstorm/shared";
 import { SOURCE_LABEL, VERDICT_STYLE } from "@/lib/verdict";
 import {
   CANVAS_SOURCES,
@@ -10,7 +10,7 @@ import {
   ringPoints,
   type NodeState,
   type StageId,
-} from "@/lib/pipeline-graph";
+} from "@/lib/workspace/pipeline-graph";
 
 /**
  * The intelligence canvas.

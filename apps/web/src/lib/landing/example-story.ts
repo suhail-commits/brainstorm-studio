@@ -1,4 +1,4 @@
-import type { Dossier, Validation } from "@rc/shared";
+import type { Dossier, Validation } from "@brainstorm/shared";
 
 export type ExamplePart = "review" | "finding" | "next";
 export type ExampleRow = { id: ExamplePart; label: string; text: string; evidenceIds: string[] };

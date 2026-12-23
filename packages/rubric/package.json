@@ -1,5 +1,5 @@
 {
-  "name": "@rc/rubric",
+  "name": "@brainstorm/rubric",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,6 +9,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@rc/shared": "workspace:*"
+    "@brainstorm/shared": "workspace:*"
   }
 }

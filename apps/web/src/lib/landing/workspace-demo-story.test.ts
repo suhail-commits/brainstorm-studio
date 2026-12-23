@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DOG_DOSSIER, DOG_VALIDATION } from "../fixtures/sample";
+import { DOG_DOSSIER, DOG_VALIDATION } from "../../fixtures/sample";
 import { DEMO_STAGE_POSES, workspaceDemoFindings, workspaceDemoFrame } from "./workspace-demo-story";
 import { scrollStoryFrame } from "./scroll-story";
 

@@ -1,4 +1,4 @@
-import type { RubricResult, Scores } from "@rc/shared";
+import type { RubricResult, Scores } from "@brainstorm/shared";
 import { computeConfidence } from "./confidence.js";
 import { chooseRedirect } from "./redirect.js";
 import { decide } from "./rules.js";

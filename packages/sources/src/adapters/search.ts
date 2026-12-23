@@ -1,4 +1,4 @@
-import type { RawItem } from "@rc/shared";
+import type { RawItem } from "@brainstorm/shared";
 import type { AdapterContext, SourceAdapter } from "../types.js";
 // Brave escapes entities and wraps matched terms in <strong>, exactly as
 // Algolia does. Same problem, same solution, already tested.

@@ -1,4 +1,4 @@
-import type { RawItem } from "@rc/shared";
+import type { RawItem } from "@brainstorm/shared";
 import { describe, expect, it } from "vitest";
 import { FakeModel } from "../model.js";
 import { extract, findCompetitors, quoteAppearsIn } from "./extract.js";

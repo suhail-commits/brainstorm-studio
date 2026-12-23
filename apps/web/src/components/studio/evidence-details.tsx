@@ -1,5 +1,5 @@
-import type { ResearchFinding, ResearchQuestion } from "@rc/shared";
-import { researchSourceLabel } from "../research-summary";
+import type { ResearchFinding, ResearchQuestion } from "@brainstorm/shared";
+import { researchSourceLabel } from "./research-summary";
 import "./evidence-details.css";
 
 const date = (value?: string | Date) => value ? new Date(value).toLocaleDateString("en-GB") : "Unknown";

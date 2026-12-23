@@ -1,4 +1,4 @@
-import type { Competitor, Evidence, Redirect, RedirectStrength } from "@rc/shared";
+import type { Competitor, Evidence, Redirect, RedirectStrength } from "@brainstorm/shared";
 import { RECURRENCE_MIN_COMPETITORS, STRONG_REDIRECT_MIN_EVIDENCE } from "./constants.js";
 import { byKind, recencyWeight, sourceWeight } from "./weights.js";
 

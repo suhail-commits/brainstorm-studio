@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
-import { WorkspaceRun, WorkspaceState, interviewProgress } from "@rc/shared";
-import { buildModels, converse } from "@rc/engine";
+import { WorkspaceRun, WorkspaceState, interviewProgress } from "@brainstorm/shared";
+import { buildModels, converse } from "@brainstorm/engine";
 import { snapshot, updateWorkspace } from "./studio-db";
 import { sendMessage } from "./studio-service";
 
-vi.mock("@rc/engine", () => ({ buildModels: vi.fn(), converse: vi.fn() }));
+vi.mock("@brainstorm/engine", () => ({ buildModels: vi.fn(), converse: vi.fn() }));
 vi.mock("./studio-jobs", () => ({ dispatchResearch: vi.fn(), markResearchFailed: vi.fn() }));
 vi.mock("./studio-db", () => ({
   snapshot: vi.fn(), updateWorkspace: vi.fn(), getWorkspace: vi.fn(), researchConfigured: vi.fn(), insertRun: vi.fn(),

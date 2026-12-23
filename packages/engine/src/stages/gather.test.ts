@@ -1,5 +1,5 @@
-import type { IdeaSpec, MarketQuery, RawItem, TraceEvent } from "@rc/shared";
-import type { SourceAdapter } from "@rc/sources";
+import type { IdeaSpec, MarketQuery, RawItem, TraceEvent } from "@brainstorm/shared";
+import type { SourceAdapter } from "@brainstorm/sources";
 import { describe, expect, it } from "vitest";
 import { gatherBothWaves } from "./gather.js";
 

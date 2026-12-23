@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { ResearchLimit, ResearchSourceError, type ResearchAccounting, abortable } from "@rc/sources";
+import { ResearchLimit, ResearchSourceError, type ResearchAccounting, abortable } from "@brainstorm/sources";
 import { db, digest, getRun } from "./studio-db";
 
 export async function reservedCredits(runId: string): Promise<number> {

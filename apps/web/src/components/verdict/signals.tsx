@@ -1,4 +1,4 @@
-import type { Dossier, Scores } from "@rc/shared";
+import type { Dossier, Scores } from "@brainstorm/shared";
 import { EvidenceRow } from "./evidence";
 
 /**

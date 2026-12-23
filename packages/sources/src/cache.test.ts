@@ -36,8 +36,8 @@ describe("cached()", () => {
 
   it("marks which responses came from the cache", async () => {
     const fetcher = cached(async () => new Response("payload"), new MemoryCache());
-    expect((await fetcher("https://a.test/x", init)).headers.get("x-rc-cache")).toBe("miss");
-    expect((await fetcher("https://a.test/x", init)).headers.get("x-rc-cache")).toBe("hit");
+    expect((await fetcher("https://a.test/x", init)).headers.get("x-brainstorm-cache")).toBe("miss");
+    expect((await fetcher("https://a.test/x", init)).headers.get("x-brainstorm-cache")).toBe("hit");
   });
 
   /** Caching a 503 would turn one bad minute at a free API into a bad day. */

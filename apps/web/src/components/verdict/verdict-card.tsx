@@ -1,6 +1,6 @@
-import type { Dossier, Validation } from "@rc/shared";
+import type { Dossier, Validation } from "@brainstorm/shared";
 import { ConfidencePill } from "./chrome";
-import { ResearchSummary } from "./research-summary";
+import { ResearchSummary } from "../studio/research-summary";
 import { SignalGrid } from "./signals";
 import { EvidenceList, EvidenceRow } from "./evidence";
 import {

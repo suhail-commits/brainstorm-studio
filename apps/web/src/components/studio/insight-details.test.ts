@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { MapInsight } from "@rc/shared";
+import type { MapInsight } from "@brainstorm/shared";
 import { InsightDetails } from "./insight-details";
 
 const insight: MapInsight = { id: "cost", kind: "blocker", title: "Cost exceeds price", explanation: "The board costs more than your selling price.",

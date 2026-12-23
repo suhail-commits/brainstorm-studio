@@ -1,4 +1,4 @@
-import type { MarketQuery } from "@rc/shared";
+import type { MarketQuery } from "@brainstorm/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BRAVE_SEARCH, GITHUB_SEARCH, HN_SEARCH, stubFetcher } from "../fixtures/recorded.js";
 import type { AdapterContext } from "../types.js";

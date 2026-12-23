@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { WorkspaceRun, WorkspaceState } from "@rc/shared";
-import { summarizeTopics, buildModels } from "@rc/engine";
+import { WorkspaceRun, WorkspaceState } from "@brainstorm/shared";
+import { summarizeTopics, buildModels } from "@brainstorm/engine";
 import { getRun, getWorkspace, updateRun } from "@/lib/server/studio-db";
 import { POST } from "./route";
 
-vi.mock("@rc/engine", async (original) => ({ ...await original<typeof import("@rc/engine")>(), summarizeTopics: vi.fn(), buildModels: vi.fn() }));
+vi.mock("@brainstorm/engine", async (original) => ({ ...await original<typeof import("@brainstorm/engine")>(), summarizeTopics: vi.fn(), buildModels: vi.fn() }));
 vi.mock("@/lib/server/studio-db", () => {
   class StudioError extends Error { constructor(public status: number, message: string) { super(message); } }
   return { StudioError, assertSameOrigin: vi.fn(), ownerId: vi.fn(async () => "owner"), getWorkspace: vi.fn(), getRun: vi.fn(), updateRun: vi.fn(),

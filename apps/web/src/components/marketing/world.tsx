@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Globe } from "@/components/magic/globe";
-import { usePrefersReducedMotion } from "@/lib/motion";
-import { coveringWorldSize, createWorldFrame, getWorldVisit, getWorldVisitOnServer, setWorldMode, subscribeWorld, worldCoversViewport, worldEntryPosition, worldNode } from "@/lib/world-stage";
+import { usePrefersReducedMotion } from "@/lib/landing/motion";
+import { coveringWorldSize, createWorldFrame, getWorldVisit, getWorldVisitOnServer, setWorldMode, subscribeWorld, worldCoversViewport, worldEntryPosition, worldNode } from "@/lib/landing/world-stage";
 
 /**
  * The last thing the landing page says, and the way out of it.
@@ -78,7 +78,7 @@ export function WorldImpact() {
       router.prefetch("/workspace");
       if (!warmed) {
         warmed = true;
-        void import("../workspace").catch(() => { warmed = false; });
+        void import("../studio/workspace").catch(() => { warmed = false; });
       }
     }, { rootMargin: `${window.innerHeight}px 0px` });
     observer.observe(section.current);

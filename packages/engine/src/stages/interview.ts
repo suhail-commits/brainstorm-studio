@@ -1,4 +1,4 @@
-import type { IdeaSpec } from "@rc/shared";
+import type { IdeaSpec } from "@brainstorm/shared";
 import { parseJson, type LanguageModel } from "../model.js";
 import { tokenize } from "../types.js";
 

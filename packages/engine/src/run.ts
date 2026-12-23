@@ -1,6 +1,6 @@
-import type { Dossier, Validation } from "@rc/shared";
-import { judge } from "@rc/rubric";
-import { abortable } from "@rc/sources";
+import type { Dossier, Validation } from "@brainstorm/shared";
+import { judge } from "@brainstorm/rubric";
+import { abortable } from "@brainstorm/sources";
 import type { LanguageModel } from "./model.js";
 import { extract, findCompetitors } from "./stages/extract.js";
 import { gatherBothWaves } from "./stages/gather.js";

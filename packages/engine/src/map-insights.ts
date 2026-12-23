@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { MapInsight, type ResearchReport, type WorkspaceIdea } from "@rc/shared";
+import { MapInsight, type ResearchReport, type WorkspaceIdea } from "@brainstorm/shared";
 import { parseJson, type LanguageModel } from "./model.js";
 
 const Candidate = MapInsight.omit({ id: true });

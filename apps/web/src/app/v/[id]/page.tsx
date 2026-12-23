@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import type { Dossier, Validation } from "@rc/shared";
-import { FileStore } from "@rc/engine";
+import type { Dossier, Validation } from "@brainstorm/shared";
+import { FileStore } from "@brainstorm/engine";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SampleBadge } from "@/components/chrome";
+import { SampleBadge } from "@/components/verdict/chrome";
 import { PageAtmosphere } from "@/components/marketing/atmosphere";
-import { VerdictCard } from "@/components/verdict-card";
+import { VerdictCard } from "@/components/verdict/verdict-card";
 import { SAMPLES } from "@/fixtures/sample";
 import { VERDICT_STYLE } from "@/lib/verdict";
 import { databaseConfigured } from "@/lib/server/studio-db";

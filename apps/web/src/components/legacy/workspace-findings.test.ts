@@ -1,8 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Dossier } from "@rc/shared";
-import { assessResearch, FakeModel } from "@rc/engine";
+import { Dossier } from "@brainstorm/shared";
+import { assessResearch, FakeModel } from "@brainstorm/engine";
 import { WorkspaceFindings } from "./workspace-findings";
 
 describe("a useful report with an unresolved verdict", () => {

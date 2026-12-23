@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ResearchReport } from "@rc/shared";
+import { ResearchReport } from "@brainstorm/shared";
 import { ResearchTopicDetails } from "./research-topic-details";
 
 describe("research topic details", () => {

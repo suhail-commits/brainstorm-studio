@@ -1,5 +1,5 @@
-import type { TraceEvent } from "@rc/shared";
-import { buildDeps, run } from "@rc/engine";
+import type { TraceEvent } from "@brainstorm/shared";
+import { buildDeps, run } from "@brainstorm/engine";
 import { DEMO_TRACE, DOG_DOSSIER, DOG_VALIDATION } from "@/fixtures/sample";
 
 export const runtime = "nodejs";

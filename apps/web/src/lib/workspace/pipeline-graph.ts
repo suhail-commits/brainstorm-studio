@@ -1,4 +1,4 @@
-import type { AdapterStatus, SourceId, TraceEvent } from "@rc/shared";
+import type { AdapterStatus, SourceId, TraceEvent } from "@brainstorm/shared";
 
 /**
  * The trace stream, read as a graph rather than a log.

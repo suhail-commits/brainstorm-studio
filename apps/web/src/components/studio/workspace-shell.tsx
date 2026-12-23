@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { CARD_LABEL, WorkspaceIdea, sameWorkspaceIdea, groupResearch, interviewProgress, isActiveRun, type IdeaCardKey, type WorkspaceRun, type WorkspaceMessage } from "@rc/shared";
-import { ideaMap, AREA_LABEL, researchOutdated, type MapCard } from "@/lib/idea-map";
-import { CHAT_CARD_GAP, CHAT_CARD_MAX, CHAT_CARD_MIN, CHAT_CARD_RIGHT, clampChatWidth, mapPositionId } from "@/lib/workspace-layout";
+import { CARD_LABEL, WorkspaceIdea, sameWorkspaceIdea, groupResearch, interviewProgress, isActiveRun, type IdeaCardKey, type WorkspaceRun, type WorkspaceMessage } from "@brainstorm/shared";
+import { ideaMap, AREA_LABEL, researchOutdated, type MapCard } from "@/lib/workspace/idea-map";
+import { CHAT_CARD_GAP, CHAT_CARD_MAX, CHAT_CARD_MIN, CHAT_CARD_RIGHT, clampChatWidth, mapPositionId } from "@/lib/workspace/workspace-layout";
 import { IdeaBoard } from "./idea-board";
 import { InsightDetails } from "./insight-details";
 import { ResearchTopicDetails } from "./research-topic-details";

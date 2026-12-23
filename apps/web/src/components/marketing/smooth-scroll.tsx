@@ -3,9 +3,9 @@
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
-import { usePrefersReducedMotion } from "@/lib/motion";
-import { getWorldMode, isReturningHome, resetWorldStage, subscribeWorld } from "@/lib/world-stage";
-import { installLandingHistory } from "@/lib/landing-history";
+import { usePrefersReducedMotion } from "@/lib/landing/motion";
+import { getWorldMode, isReturningHome, resetWorldStage, subscribeWorld } from "@/lib/landing/world-stage";
+import { installLandingHistory } from "@/lib/landing/landing-history";
 
 /**
  * Smooth scroll, and nothing else.

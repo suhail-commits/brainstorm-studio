@@ -1,4 +1,4 @@
-import type { Evidence, RubricResult } from "@rc/shared";
+import type { Evidence, RubricResult } from "@brainstorm/shared";
 import { enforceCitations, type CitationResult } from "../citations.js";
 import type { LanguageModel } from "../model.js";
 

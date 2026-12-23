@@ -1,4 +1,4 @@
-import { InsightResolutionInput, isActiveRun } from "@rc/shared";
+import { InsightResolutionInput, isActiveRun } from "@brainstorm/shared";
 import { assertSameOrigin, ownerId, getWorkspace, getRun, updateWorkspace, safeError, StudioError } from "@/lib/server/studio-db";
 
 export const runtime = "nodejs";

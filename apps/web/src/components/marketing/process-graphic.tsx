@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { processStoryFrame, PROCESS_ACCENTS, PROCESS_LETTERS, PROCESS_WORDS, RESEARCH_PATHS } from "../../lib/process-story";
+import { processStoryFrame, PROCESS_ACCENTS, PROCESS_LETTERS, PROCESS_WORDS, RESEARCH_PATHS } from "../../lib/landing/process-story";
 
 const accent = (index: number): CSSProperties => ({ "--process-accent": PROCESS_ACCENTS[index % PROCESS_ACCENTS.length] } as CSSProperties);
 

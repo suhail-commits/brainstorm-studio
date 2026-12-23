@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { DOG_DOSSIER, DOG_VALIDATION } from "../../fixtures/sample";
-import { DEMO_MESSAGES, DEMO_STEPS, DEMO_STAGE_POSES, workspaceDemoFindings, workspaceDemoFrame, type DemoFinding, type DemoFindingId } from "../../lib/workspace-demo-story";
-import { usePrefersReducedMotion } from "../../lib/motion";
+import { DEMO_MESSAGES, DEMO_STEPS, DEMO_STAGE_POSES, workspaceDemoFindings, workspaceDemoFrame, type DemoFinding, type DemoFindingId } from "../../lib/landing/workspace-demo-story";
+import { usePrefersReducedMotion } from "../../lib/landing/motion";
 import "./workspace-demo.css";
-import { scrollStoryFrame } from "../../lib/scroll-story";
+import { scrollStoryFrame } from "../../lib/landing/scroll-story";
 
 const FINDINGS = workspaceDemoFindings(DOG_VALIDATION, DOG_DOSSIER);
 const IDEA_NODES = [

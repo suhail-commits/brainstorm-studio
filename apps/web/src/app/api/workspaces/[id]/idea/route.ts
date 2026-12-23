@@ -1,4 +1,4 @@
-import { IdeaEditInput } from "@rc/shared";
+import { IdeaEditInput } from "@brainstorm/shared";
 import { assertSameOrigin, ownerId, safeError, updateWorkspace, snapshot, StudioError } from "@/lib/server/studio-db";
 import { editIdea } from "@/lib/server/studio-service";
 export const runtime = "nodejs";

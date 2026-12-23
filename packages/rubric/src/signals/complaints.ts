@@ -1,4 +1,4 @@
-import type { Evidence } from "@rc/shared";
+import type { Evidence } from "@brainstorm/shared";
 import { RECURRENCE_BONUS, RECURRENCE_MIN_COMPETITORS } from "../constants.js";
 import { byKind, recencyWeight, sourceWeight } from "../weights.js";
 

@@ -1,16 +1,16 @@
 {
-  "name": "reality-check",
+  "name": "brainstorm-studio",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.0.8",
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -b --pretty && pnpm --filter @rc/web typecheck",
+    "typecheck": "tsc -b --pretty && pnpm --filter @brainstorm/web typecheck",
     "evals": "vitest run packages/rubric/src/evals",
     "validate": "tsx packages/cli/src/index.ts validate",
     "seed": "tsx packages/cli/src/index.ts seed",
-    "web": "pnpm --filter @rc/web dev",
+    "web": "pnpm --filter @brainstorm/web dev",
     "cli": "tsx packages/cli/src/index.ts"
   },
   "devDependencies": {

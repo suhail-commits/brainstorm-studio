@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { parseEnv } from "node:util";
 import path from "node:path";
-import { WorkspaceState } from "@rc/shared";
+import { WorkspaceState } from "@brainstorm/shared";
 import { connectStudioSql } from "../src/lib/server/studio-sql";
 
 const settings = parseEnv(readFileSync(path.resolve(import.meta.dirname, "../.env.local"), "utf8"));

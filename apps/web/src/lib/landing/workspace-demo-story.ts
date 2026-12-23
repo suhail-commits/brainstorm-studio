@@ -1,4 +1,4 @@
-import type { Dossier, Validation } from "@rc/shared";
+import type { Dossier, Validation } from "@brainstorm/shared";
 import { dogWalkingExample } from "./example-story";
 
 export type DemoFindingId = "competition" | "customers" | "trust";

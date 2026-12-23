@@ -1,5 +1,5 @@
-import type { TraceEvent } from "@rc/shared";
-import { hn } from "@rc/sources";
+import type { TraceEvent } from "@brainstorm/shared";
+import { hn } from "@brainstorm/sources";
 import { beforeEach, describe, expect, it } from "vitest";
 import { BrokenModel, FakeModel } from "./model.js";
 import { run } from "./run.js";

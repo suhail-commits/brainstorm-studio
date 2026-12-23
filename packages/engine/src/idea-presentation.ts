@@ -1,4 +1,4 @@
-import { IdeaCardKey, WorkspaceIdea, type WorkspaceIdea as Idea } from "@rc/shared";
+import { IdeaCardKey, WorkspaceIdea, type WorkspaceIdea as Idea } from "@brainstorm/shared";
 import { parseJson, type LanguageModel } from "./model.js";
 
 const keys = IdeaCardKey.options;

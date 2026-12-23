@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CARD_LABEL, WorkspaceSnapshot, groupResearch, type WorkspaceRun, type WorkspaceState } from "@rc/shared";
+import { CARD_LABEL, WorkspaceSnapshot, groupResearch, type WorkspaceRun, type WorkspaceState } from "@brainstorm/shared";
 import { VERDICT_STYLE } from "@/lib/verdict";
-import { researchSourceLabel } from "../research-summary";
+import { researchSourceLabel } from "./research-summary";
 import { EvidenceCoverage, FindingEvidence } from "./evidence-details";
 import "./report-preview.css";
 

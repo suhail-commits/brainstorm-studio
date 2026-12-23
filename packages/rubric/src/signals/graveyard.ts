@@ -1,4 +1,4 @@
-import type { CauseOfDeath, Evidence } from "@rc/shared";
+import type { CauseOfDeath, Evidence } from "@brainstorm/shared";
 import { DEATH_HALF_LIFE_MONTHS, DEATH_RECENCY_MONTHS } from "../constants.js";
 import { byKind, clamp, isRecent, recencyWeight } from "../weights.js";
 

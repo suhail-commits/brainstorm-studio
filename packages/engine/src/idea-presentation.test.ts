@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WorkspaceIdea } from "@rc/shared";
+import { WorkspaceIdea } from "@brainstorm/shared";
 import { FakeModel } from "./model.js";
 import { presentIdea } from "./idea-presentation.js";
 

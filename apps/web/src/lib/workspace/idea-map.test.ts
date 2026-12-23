@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WorkspaceIdea, WorkspaceRun, WorkspaceState, groupResearch } from "@rc/shared";
+import { WorkspaceIdea, WorkspaceRun, WorkspaceState, groupResearch } from "@brainstorm/shared";
 import { ideaMap, researchOutdated } from "./idea-map";
 import { fitMapCamera } from "./workspace-layout";
 

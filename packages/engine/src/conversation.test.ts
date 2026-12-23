@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WorkspaceState, WorkspaceRun, interviewProgress } from "@rc/shared";
+import { WorkspaceState, WorkspaceRun, interviewProgress } from "@brainstorm/shared";
 import { converse, explicitlyRequestsResearch } from "./conversation.js";
 import { FakeModel } from "./model.js";
 

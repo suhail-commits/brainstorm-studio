@@ -1,4 +1,4 @@
-import type { ResearchFinding, ResearchQuestion } from "@rc/shared";
+import type { ResearchFinding, ResearchQuestion } from "@brainstorm/shared";
 import { EvidenceCoverage, FindingEvidence } from "./evidence-details";
 
 export function ResearchTopicDetails({ summary, isExcerpt, findings, questions, onDiscussFinding, onDiscussTopic }: {

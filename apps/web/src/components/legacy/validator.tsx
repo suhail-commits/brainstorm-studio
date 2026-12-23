@@ -6,7 +6,7 @@
  * can be rebuilt without touching the thing that talks to the engine.
  */
 
-import type { Dossier, TraceEvent, Validation } from "@rc/shared";
+import type { Dossier, TraceEvent, Validation } from "@brainstorm/shared";
 import { useCallback, useRef, useState } from "react";
 
 export type Phase = "idle" | "interview" | "running" | "done";

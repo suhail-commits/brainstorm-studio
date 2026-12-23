@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { Dossier, IdeaSpec, ResearchReport, Validation } from "@rc/shared";
-import { judge } from "@rc/rubric";
+import type { Dossier, IdeaSpec, ResearchReport, Validation } from "@brainstorm/shared";
+import { judge } from "@brainstorm/rubric";
 import { canonicalUrl, type ResearchResult } from "./stages/research.js";
 import { writeProse } from "./stages/prose.js";
 import type { LanguageModel } from "./model.js";

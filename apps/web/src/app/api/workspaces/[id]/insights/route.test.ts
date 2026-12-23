@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { WorkspaceRun, WorkspaceState } from "@rc/shared";
+import { WorkspaceRun, WorkspaceState } from "@brainstorm/shared";
 import { assertSameOrigin, getWorkspace, getRun, updateWorkspace } from "@/lib/server/studio-db";
 import { PATCH } from "./route";
 

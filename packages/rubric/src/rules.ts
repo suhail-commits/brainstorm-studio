@@ -1,4 +1,4 @@
-import type { Scores, Verdict } from "@rc/shared";
+import type { Scores, Verdict } from "@brainstorm/shared";
 import {
   COMPLAINT_RATIO_HIGH,
   COMPLAINT_RATIO_LOW,

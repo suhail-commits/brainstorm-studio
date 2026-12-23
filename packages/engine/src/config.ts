@@ -1,4 +1,4 @@
-import { ADAPTERS, cached, DiskCache, TavilyResearch, type Fetcher } from "@rc/sources";
+import { ADAPTERS, cached, DiskCache, TavilyResearch, type Fetcher } from "@brainstorm/sources";
 import { join } from "node:path";
 import { AnthropicModel } from "./anthropic.js";
 import type { LanguageModel, Models } from "./model.js";

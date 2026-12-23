@@ -1,4 +1,4 @@
-import { CARD_LABEL, isActiveRun, groupResearch, type ResearchTopicId, type IdeaCardKey, type WorkspaceIdea, type WorkspaceRun, type MapInsight, type InsightResolution, type ResearchFinding } from "@rc/shared";
+import { CARD_LABEL, isActiveRun, groupResearch, type ResearchTopicId, type IdeaCardKey, type WorkspaceIdea, type WorkspaceRun, type MapInsight, type InsightResolution, type ResearchFinding } from "@brainstorm/shared";
 import { mapPositionId } from "./workspace-layout";
 
 export const AREA_LABEL = { competition: "Competition", customers: "Customers", money: "Money and funding", practicality: "Making it work", market: "Market size and trends" } as const;

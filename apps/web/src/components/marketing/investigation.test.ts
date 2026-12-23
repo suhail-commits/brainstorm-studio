@@ -1,9 +1,9 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { SAMPLE_REVIEW } from "../../lib/example-story";
+import { SAMPLE_REVIEW } from "../../lib/landing/example-story";
 import { Investigation } from "./investigation";
-import { DEMO_STEPS } from "../../lib/workspace-demo-story";
+import { DEMO_STEPS } from "../../lib/landing/workspace-demo-story";
 
 describe("workspace demo before animation initializes", () => {
   it("renders a complete readable workspace without live controls or placeholder links", () => {

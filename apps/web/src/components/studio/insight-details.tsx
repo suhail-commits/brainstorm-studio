@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import type { InsightResolution, MapInsight, ResearchReport } from "@rc/shared";
-import { researchSourceLabel } from "../research-summary";
+import type { InsightResolution, MapInsight, ResearchReport } from "@brainstorm/shared";
+import { researchSourceLabel } from "./research-summary";
 
 export function InsightDetails({ insight, report, resolution, canCheck, outdated, onDiscuss, onCheck, onResolve }: {
   insight: MapInsight; report?: ResearchReport; resolution?: InsightResolution; canCheck: boolean; outdated: boolean;

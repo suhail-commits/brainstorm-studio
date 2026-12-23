@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { WorkspaceRun, WorkspaceState } from "@rc/shared";
+import { WorkspaceRun, WorkspaceState } from "@brainstorm/shared";
 import { ReportDocument } from "./report-preview";
 
 describe("printable research document", () => {

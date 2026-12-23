@@ -1,4 +1,4 @@
-import type { ResearchReport, ResearchFinding } from "@rc/shared";
+import type { ResearchReport, ResearchFinding } from "@brainstorm/shared";
 
 const AREAS = ["competition", "customers", "money", "practicality", "market"] as const;
 const LABEL = { competition: "Competition", customers: "Customers", money: "Money and funding", practicality: "Making it work", market: "Market size and trends" };

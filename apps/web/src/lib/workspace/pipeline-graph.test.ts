@@ -1,7 +1,7 @@
-import type { TraceEvent } from "@rc/shared";
+import type { TraceEvent } from "@brainstorm/shared";
 import { describe, expect, it } from "vitest";
 import { readSources, readStages, ringPoints, type StageId } from "./pipeline-graph";
-import type { AdapterStatus, SourceId } from "@rc/shared";
+import type { AdapterStatus, SourceId } from "@brainstorm/shared";
 
 const AT = new Date("2026-09-28T10:00:00Z");
 

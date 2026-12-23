@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { WorkspaceRun, WorkspaceState } from "@rc/shared";
-import { buildModels, research, type ModelRequest } from "@rc/engine";
+import { WorkspaceRun, WorkspaceState } from "@brainstorm/shared";
+import { buildModels, research, type ModelRequest } from "@brainstorm/engine";
 import { getRun, updateRun, updateWorkspace, finishRun, db } from "./studio-db";
 import { creditAccounting, reservedCredits } from "./studio-credits";
 import { executeResearch } from "./studio-jobs";
 
-vi.mock("@rc/engine", async (original) => ({ ...await original<typeof import("@rc/engine")>(), buildModels: vi.fn(), research: vi.fn() }));
+vi.mock("@brainstorm/engine", async (original) => ({ ...await original<typeof import("@brainstorm/engine")>(), buildModels: vi.fn(), research: vi.fn() }));
 vi.mock("./studio-db", () => ({ getRun: vi.fn(), updateRun: vi.fn(), updateWorkspace: vi.fn(), finishRun: vi.fn(), db: vi.fn() }));
 vi.mock("./studio-credits", () => ({ creditAccounting: vi.fn(), reservedCredits: vi.fn() }));
 

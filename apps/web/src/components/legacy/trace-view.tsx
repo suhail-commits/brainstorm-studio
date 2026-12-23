@@ -1,6 +1,6 @@
 "use client";
 
-import type { TraceEvent } from "@rc/shared";
+import type { TraceEvent } from "@brainstorm/shared";
 import { SOURCE_LABEL } from "@/lib/verdict";
 
 const STAGE_LABEL: Record<string, string> = {

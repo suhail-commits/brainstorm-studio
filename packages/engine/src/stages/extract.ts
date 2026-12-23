@@ -4,7 +4,7 @@ import {
   type MarketShape,
   type RawItem,
   type SourceId,
-} from "@rc/shared";
+} from "@brainstorm/shared";
 import { parseJson, type LanguageModel } from "../model.js";
 
 /**

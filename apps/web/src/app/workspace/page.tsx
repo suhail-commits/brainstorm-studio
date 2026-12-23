@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Workspace } from "@/components/workspace";
+import { Workspace } from "@/components/studio/workspace";
 import { PageAtmosphere } from "@/components/marketing/atmosphere";
 
 export const metadata: Metadata = {

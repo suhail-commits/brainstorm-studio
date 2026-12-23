@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import TechText from "@/components/react-bits/TechText";
 import BlurText from "@/components/react-bits/BlurText";
-import { DURATION, EASE, usePrefersReducedMotion } from "@/lib/motion";
+import { DURATION, EASE, usePrefersReducedMotion } from "@/lib/landing/motion";
 
 const DitherVeil = dynamic(() => import("@/components/react-bits/DitherVeil"), { ssr: false });
 const TAGLINE = "Know your market before you build.";

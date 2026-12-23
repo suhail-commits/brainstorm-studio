@@ -1,4 +1,4 @@
-import type { RawItem, ResearchStopReason } from "@rc/shared";
+import type { RawItem, ResearchStopReason } from "@brainstorm/shared";
 
 export class ResearchLimit extends Error {
   constructor(readonly reason: ResearchStopReason) { super(reason); }

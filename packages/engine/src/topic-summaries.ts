@@ -1,4 +1,4 @@
-import { TopicSummary, groupResearch, type ResearchReport, type TopicSummary as TopicSummaryType, type WorkspaceIdea } from "@rc/shared";
+import { TopicSummary, groupResearch, type ResearchReport, type TopicSummary as TopicSummaryType, type WorkspaceIdea } from "@brainstorm/shared";
 import { parseJson, type LanguageModel } from "./model.js";
 
 const schema = { type: "object", additionalProperties: false, required: ["summaries"], properties: {

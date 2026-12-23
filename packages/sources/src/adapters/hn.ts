@@ -1,4 +1,4 @@
-import type { RawItem } from "@rc/shared";
+import type { RawItem } from "@brainstorm/shared";
 import type { AdapterContext, SourceAdapter } from "../types.js";
 
 const ENDPOINT = "https://hn.algolia.com/api/v1/search";
