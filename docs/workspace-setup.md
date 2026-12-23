@@ -48,7 +48,7 @@ For separate manual terminals, use the same ports as the tasks:
 
 ```powershell
 docker start brainstorm-studio-local-db
-pnpm --filter @rc/web exec next dev -p 7654
+pnpm --filter @brainstorm/web exec next dev -p 7654
 pnpm dlx inngest-cli@1.49.0 dev --host 127.0.0.1 --no-discovery -u http://127.0.0.1:7654/api/inngest
 ```
 
@@ -140,7 +140,7 @@ Normal checks use no live provider calls:
 ```powershell
 pnpm test
 pnpm typecheck
-pnpm --filter @rc/web build
+pnpm --filter @brainstorm/web build
 ```
 
 Run database/worker integration checks against a separate local MySQL database.
@@ -178,5 +178,3 @@ context, never product-market estimates. These requests do not spend Tavily
 credits, but AI verification still uses model quotas. Existing research run
 credit limits and deadlines remain in place. Restricted review/community pages
 remain gaps; there is no direct Reddit integration.
-
-Read PIPELINE-NOTES.md for evidence rules, validation and known limits.

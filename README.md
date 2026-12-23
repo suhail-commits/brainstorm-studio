@@ -201,8 +201,7 @@ The system is allowed to be wrong; it is not allowed to hide it.
 
 The website and workspace database currently run locally. Workspace storage is
 MySQL 8.4 in Docker, bound to `127.0.0.1:55307`, with a persistent named volume.
-The temporary Brainstorm TiDB database and dedicated login were deleted at the
-user's request. Create cloud storage only when deployment is requested later.
+There is no hosted database yet.
 Future website deployment can use Vercel Hobby with Fluid Compute (300s function cap).
 Seed dossiers locally first so
 the deployed site answers instantly from stored research rather than gathering live on every
@@ -212,7 +211,7 @@ The desktop workspace now uses MySQL for anonymous saved conversations, idea
 revisions, map positions and research reports. Inngest runs checkpointed research
 independently of the browser through the local development runner. Tests use a
 separate Docker MySQL database. Setup and integration checks:
-[`apps/web/WORKSPACE-SETUP.md`](apps/web/WORKSPACE-SETUP.md).
+[`docs/workspace-setup.md`](docs/workspace-setup.md).
 
 ---
 
