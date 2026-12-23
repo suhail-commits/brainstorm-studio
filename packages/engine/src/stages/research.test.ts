@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ResearchReport, type IdeaSpec, type RawItem, type ResearchFinding } from "@brainstorm/shared";
 import { PublicResearchSources, ResearchLimit, type ResearchSearchOptions, type ResearchProvider } from "@brainstorm/sources";
 import { parseJson, type LanguageModel, type ModelRequest } from "../model.js";
@@ -363,7 +363,14 @@ describe("research with original passages", () => {
     const source = provider(); const working = modelFor({ select: (passages) => [row(passages[0]!)] }); let reads = 0;
     const model: LanguageModel = { id: "slow", complete: (request) => request.system.startsWith("Select numbered passages") && ++reads > 1
       ? new Promise(() => {}) : working.model.complete(request) };
-    const result = await research(spec, source.source, model, { ...options, deadlineMs: 30 });
+    // A controlled clock: with a few real milliseconds, the first read raced its own time slice.
+    vi.useFakeTimers();
+    let result: Awaited<ReturnType<typeof research>>;
+    try {
+      const pending = research(spec, source.source, model, { ...options, deadlineMs: 20_000 });
+      await vi.advanceTimersByTimeAsync(20_000);
+      result = await pending;
+    } finally { vi.useRealTimers(); }
     expect(result.report.stopReason).toBe("time_limit");
     expect(result.report.findings).toHaveLength(1);
     expect(result.report.questions.some((question) => question.status === "unchecked")).toBe(true);
