@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import type { Dossier, Validation } from "@rc/shared";
-import { FileStore } from "@rc/engine";
+import type { Dossier, Validation } from "@brainstorm/shared";
+import { FileStore } from "@brainstorm/engine";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SampleBadge } from "@/components/chrome";
-import { VerdictCard } from "@/components/verdict-card";
+import { SampleBadge } from "@/components/verdict/chrome";
+import { PageAtmosphere } from "@/components/marketing/atmosphere";
+import { VerdictCard } from "@/components/verdict/verdict-card";
 import { SAMPLES } from "@/fixtures/sample";
 import { VERDICT_STYLE } from "@/lib/verdict";
+import { databaseConfigured } from "@/lib/server/studio-db";
+import { StudioMarketStore } from "@/lib/server/studio-market-store";
 
 /** A stored run is served on demand; the samples are prerendered at build. */
 export const dynamicParams = true;
@@ -30,6 +33,10 @@ async function load(id: string): Promise<Shared | null> {
   if (sample) return { ...sample, sample: true };
 
   try {
+    if (databaseConfigured()) {
+      const stored = await new StudioMarketStore().validation(id);
+      if (stored) return { ...stored, sample: false };
+    }
     const stored = await new FileStore().validation(id);
     if (stored) return { ...stored, sample: false };
   } catch {
@@ -64,14 +71,16 @@ export default async function SharedVerdict({ params }: { params: Promise<{ id: 
   if (!found) notFound();
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-1 flex-col gap-10 px-5 py-10 sm:px-8 sm:py-14">
+    <>
+      <PageAtmosphere />
+      <main className="mx-auto flex min-h-dvh max-w-3xl flex-1 flex-col gap-10 px-5 py-10 sm:px-8 sm:py-14">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link
             href="/"
             className="text-sm text-[var(--color-ink-faint)] underline decoration-dotted underline-offset-4 transition hover:text-[var(--color-ink)]"
           >
-            Idea Reality Check
+            Brainstorm Studio
           </Link>
           <p className="mt-2 text-lg font-medium text-pretty">
             &ldquo;{found.validation.ideaText}&rdquo;
@@ -91,5 +100,6 @@ export default async function SharedVerdict({ params }: { params: Promise<{ id: 
         </Link>
       </footer>
     </main>
+    </>
   );
 }

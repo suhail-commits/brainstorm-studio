@@ -1,4 +1,4 @@
-# Idea Reality Check
+# Brainstorm Studio
 
 Tells you whether your product idea is worth building, and shows the receipts. Every claim traces
 to a real, clickable URL. It is willing to say **don't build this**.
@@ -117,12 +117,39 @@ CHEAP_MODEL=<the current Flash model id from your provider's model list>
 
 That is the whole setup. The prose tier reuses the cheap tier unless configured separately.
 
+For the new four-area research flow, also set `TAVILY_API_KEY` in
+`apps/web/.env.local` (ignored by Git). Without it, the original HN/GitHub/Brave
+flow remains available. The CLI reads process environment variables; on Node 24
+you can load the same local file with:
+
+```powershell
+pnpm exec tsx --env-file=apps/web/.env.local packages/cli/src/index.ts validate "your business idea"
+```
+
+Tavily research checks competition, customers, prices/costs/funding, and delivery
+requirements/failures before following important gaps. It reads original pages,
+checks candidate passages in a second context pass, keeps source quotes and
+links, and shows unanswered questions. Basic searches
+and extraction share a **20-credit / 180-second ceiling**. No Tavily Research
+endpoint, advanced searches, paid-plan fallback or automatic upgrade is used.
+The free allowance is verified through `/usage` and cached for ten minutes to
+respect that endpoint's limit, with shared process reservations checked before
+every request. Unknown quota stops paid requests. Uncertain charges remain
+reserved, so the displayed number can exceed actual provider usage.
+
+Funding rounds and reported valuations are separate observations, never verdict
+scores or invented totals. Important unanswered questions force `GO_FIND_OUT`.
+Matching still uses keywords; the Tavily path always refreshes until we settle
+the detailed reuse/freshness policy. Existing saved results remain readable.
+
 | Variable | For | If unset |
 |---|---|---|
 | `CHEAP_API_KEY`, `CHEAP_BASE_URL`, `CHEAP_MODEL` | Interview, extraction, classification (~90% of tokens) | No interview and no extraction, so runs land on `GO FIND OUT` |
 | `PROSE_*` | A better writer for the one explanation call per run | Reuses the cheap tier |
 | `ANTHROPIC_API_KEY` | Prose via Claude Haiku 4.5, if you want to pay for it | Not used |
 | `GITHUB_TOKEN` | Raises the GitHub rate limit | Unauthenticated search, enough for v1 |
+| `BRAVE_API_KEY` | Web search: finds products and shutdown post-mortems outside developer venues | The `search` adapter is skipped, which costs no confidence |
+| `TAVILY_API_KEY` | Four-area web research with original-page reading and a shared credit budget | Uses the original source flow |
 
 Both tiers take any OpenAI-compatible `/chat/completions` endpoint, so Gemini, Groq, OpenRouter,
 DeepSeek and a local Ollama are three-variable swaps rather than code changes. No model id is
@@ -160,8 +187,10 @@ Dependencies run strictly one way: `shared <- rubric`, `shared <- sources`,
 
 **Degradation never throws.** A source that fails, is rate-limited, is missing a key, or **times
 out** drops from the run and lowers confidence. Time is treated as one more way a source can fail,
-which is what lets the whole gather run under a wall-clock deadline: Vercel's Hobby tier kills a
-function at 60 seconds, so the ceiling produces a weaker verdict rather than a broken page.
+which lets research stop at a wall-clock deadline and return partial findings.
+The route sets `maxDuration = 300` for Vercel Fluid Compute, whose Hobby limit
+supports the three-minute research budget. Without Fluid Compute, Hobby's
+60-second ceiling cannot support this flow.
 
 **Never silently wrong.** A cache hit names the market it matched and offers a way to reject it.
 The system is allowed to be wrong; it is not allowed to hide it.
@@ -170,24 +199,29 @@ The system is allowed to be wrong; it is not allowed to hide it.
 
 ## Deploying
 
-Vercel Hobby (free, 60s function cap) plus Neon free-tier Postgres. Seed dossiers locally first so
+The website and workspace database currently run locally. Workspace storage is
+MySQL 8.4 in Docker, bound to `127.0.0.1:55307`, with a persistent named volume.
+There is no hosted database yet.
+Future website deployment can use Vercel Hobby with Fluid Compute (300s function cap).
+Seed dossiers locally first so
 the deployed site answers instantly from stored research rather than gathering live on every
 visit.
 
-The Postgres-backed store is the one piece of v1 not yet written — `MarketStore` is an interface
-with in-memory and JSON-file implementations, and Postgres slots in behind it without any stage
-learning about it.
+The desktop workspace now uses MySQL for anonymous saved conversations, idea
+revisions, map positions and research reports. Inngest runs checkpointed research
+independently of the browser through the local development runner. Tests use a
+separate Docker MySQL database. Setup and integration checks:
+[`docs/workspace-setup.md`](docs/workspace-setup.md).
 
 ---
 
 ## What is deliberately not here
 
-`reddit`, `search`, `appstore`, `packages` and `trends` adapters; durable run execution with a
-worker and resumable runs; scheduled dossier refresh; semantic dedup; real embeddings for market
+Direct `reddit`, `appstore`, `packages` and `trends` adapters; scheduled dossier refresh; semantic dedup; real embeddings for market
 matching.
 
-Two keyless adapters cover all four signals — HN returns a timestamp on every hit, so
-posts-per-month is a trend series without Google Trends, and archived GitHub repositories are
-obituaries with a date and a URL that still resolves. The other five raise *confidence*, which is
-already modelled as a dial. Shipping two at honest `medium` confidence is the degradation design
-working, not a compromise.
+HN and GitHub are the original keyless sources. A timestamp alone is not a trend
+series: comparable trend extraction remains unfinished. An archived repository
+records closure without inferring the cause. Shared database storage and credit
+reservations across multiple server processes also remain unfinished; the
+current store is a local JSON file and the credit ledger is in memory.

@@ -1,43 +1,35 @@
 @import "tailwindcss";
 
 /*
- * One token system for the whole site. The names are the ones the app already
- * used -- ink is text, paper is ground -- so every existing component keeps
- * working untouched. Only the values changed, from near-black to ivory.
- *
- * Two rules hold the palette together:
- *
- * 1. **Sage is structural, never stateful.** Rules, node lines, globe geometry
- *    and timeline spines are sage. Nothing that reports a *result* is, because
- *    the four verdict hues are the only saturated colour on the page and one of
- *    them is already green. A sage page that also uses green to mean "build it"
- *    would make the verdict colour mean nothing.
- * 2. **--accent still only ever means a verdict**, and is still scoped to the
- *    exhibit rather than the document.
+ * Black type, white surfaces, and neutral gray accents across every route.
+ * Existing `sage` token names remain as aliases for the neutral accents.
+ * Verdict labels carry their meaning; the presentation stays monochrome.
  */
 @theme {
-  --color-paper: #faf9f6;
-  --color-paper-sunk: #f3f2ee;
-  --color-paper-warm: #f6f5f1;
+  --color-paper: #ffffff;
+  --color-paper-sunk: #f2f2f2;
+  --color-paper-warm: #fafafa;
   --color-glass: rgba(255, 255, 255, 0.72);
-  --color-rule: rgba(17, 17, 17, 0.1);
+  --color-rule: rgba(17, 17, 17, 0.13);
 
+  /* Four neutral text levels, from headings to supporting details. */
   --color-ink: #111111;
-  --color-ink-soft: #55554f;
-  --color-ink-faint: #8c8c85;
+  --color-ink-soft: #444444;
+  --color-ink-faint: #666666;
+  --color-ink-ghost: #767676;
 
   /* Structural only. Never used to report a result. */
-  --color-sage: #5d7a63;
-  --color-sage-mid: #7e9b85;
-  --color-sage-light: #a5b8a5;
-  --color-sage-wash: #d8e0d8;
-  --color-sage-mist: #e8ece8;
+  --color-sage: #404040;
+  --color-sage-mid: #737373;
+  --color-sage-light: #b3b3b3;
+  --color-sage-wash: #e6e6e6;
+  --color-sage-mist: #f5f5f5;
 
-  /* Retuned for an ivory ground: darker and more saturated than the dark set. */
-  --color-build: oklch(0.51 0.11 155);
-  --color-differently: oklch(0.58 0.12 68);
-  --color-dont: oklch(0.51 0.17 27);
-  --color-findout: oklch(0.5 0.1 245);
+  /* Outcome names and explanations distinguish verdicts without hue. */
+  --color-build: #111111;
+  --color-differently: #404040;
+  --color-dont: #111111;
+  --color-findout: #595959;
 
   --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, "SF Mono", Menlo, monospace;
@@ -62,7 +54,8 @@
     background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    /* Clip horizontal art without creating a scroll ancestor for sticky scenes. */
+    overflow-x: clip;
   }
 
   ::selection {
@@ -81,6 +74,14 @@
    as the size grows.
    --------------------------------------------------------------------------- */
 
+/*
+ * One scale for the whole page. Sizes step by roughly 1.4x, and tracking
+ * tightens as size grows, which is what stops large type reading as loose.
+ *
+ * display-1 stays at 8rem rather than dropping into the 80-110px band: the
+ * hero's three-line composition is pinned to this size against its column, and
+ * it is meant to be the strongest type on the site.
+ */
 @utility text-display-1 {
   font-size: clamp(3.25rem, 10vw, 8rem);
   line-height: 0.94;
@@ -95,29 +96,61 @@
   font-weight: 400;
 }
 
+/* Medium section headings, between a section anchor and a component title. */
+@utility text-display-3 {
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.026em;
+  font-weight: 400;
+}
+
+/* Component and card titles. */
 @utility text-headline {
-  font-size: clamp(1.625rem, 3vw, 2.5rem);
-  line-height: 1.15;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.2;
   letter-spacing: -0.018em;
   font-weight: 400;
 }
 
 @utility text-body-lg {
-  font-size: 1.1875rem;
-  line-height: 1.7;
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+
+/*
+ * Supporting copy. This exists because `text-caption` was carrying both the
+ * explanations and the metadata at 13px, which is why every aside on the page
+ * read as fine print. Anything a visitor is meant to *read* is this; only
+ * things they are meant to *check* stay on caption.
+ */
+@utility text-support {
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 @utility text-caption {
   font-size: 0.8125rem;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 /* An eyebrow that reads as a section marker rather than shouting. */
 @utility text-marker {
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-size: 0.9375rem;
+  letter-spacing: 0.06em;
   line-height: 1.4;
   color: var(--color-sage);
+}
+
+/* Carry the wordmark's family through the landing page at readable weights. */
+.landing-page {
+  font-family: var(--font-landing), var(--font-sans);
+  /* Enhancing a preceding scene must not move the reader to a later section. */
+  overflow-anchor: none;
+}
+
+.landing-page :is(.text-display-2, .text-display-3, .text-headline) {
+  font-weight: 600;
+  letter-spacing: -0.035em;
 }
 
 /* ---------------------------------------------------------------------------
@@ -139,7 +172,7 @@
  * read as a physical object, not enough to look like a scrapbook.
  */
 @utility paper {
-  background: #fffefb;
+  background: #ffffff;
   border: 1px solid var(--color-rule);
   border-radius: 4px;
   box-shadow:
@@ -157,7 +190,7 @@
     0 22px 48px -22px rgba(17, 17, 17, 0.22);
 }
 
-/* Ambient warmth. Far quieter than the glow it replaces. */
+/* Neutral ambient light. */
 @utility ambient {
   position: fixed;
   inset: 0;
@@ -193,6 +226,50 @@
 /* ---------------------------------------------------------------------------
    Motion. Fade, scale, reveal, depth. No bounce, no elastic.
    --------------------------------------------------------------------------- */
+
+/* Keep one paper surface through scroll and hold, with accessible HTML beneath. */
+.signal-card-content,
+.signal-card-animation {
+  transition: opacity 200ms ease;
+}
+
+.signal-card-animation {
+  opacity: 0;
+}
+
+.signal-card[data-unfolding="true"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.signal-card[data-unfolding="true"] .signal-card-content {
+  opacity: 0;
+}
+
+.signal-card-animation[data-visible="true"] {
+  opacity: 1;
+}
+
+.signal-card .paper-crumple-hit:focus-visible {
+  outline: 1px solid var(--color-ink-faint) !important;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-card-animation {
+    display: none;
+  }
+
+  .signal-card[data-unfolding="true"] {
+    background: #ffffff;
+    border-color: var(--color-rule);
+  }
+
+  .signal-card[data-unfolding="true"] .signal-card-content {
+    opacity: 1;
+  }
+}
 
 @keyframes marquee {
   from {
@@ -237,11 +314,89 @@
 }
 
 /* ---------------------------------------------------------------------------
+   The intelligence canvas.
+
+   Three movements, each tied to real state, because motion that is not carrying
+   information is the thing that makes a canvas look like a screensaver:
+
+     float  a node breathes, only while a run is open
+     flow   a connection carries a dash toward the stage currently working
+     ring   the centre exhales once when the verdict lands
+
+   Everything holds still under `prefers-reduced-motion`; see the block below.
+   --------------------------------------------------------------------------- */
+
+/* Barely there. A grid you can see is a grid competing with the nodes. */
+@utility canvas-grid {
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
+  background-size: 68px 68px;
+  /* Fades out before the edges so the canvas has no visible seam. */
+  mask-image: radial-gradient(ellipse 78% 78% at 50% 48%, #000 35%, transparent 100%);
+}
+
+@keyframes node-float {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translateY(-3px);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(3px);
+  }
+}
+
+@utility animate-node-float {
+  animation: node-float 7s ease-in-out infinite;
+}
+
+@keyframes edge-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+@utility animate-edge-flow {
+  animation: edge-flow 900ms linear infinite;
+}
+
+@keyframes core-exhale {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.94);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+}
+
+@utility animate-core-exhale {
+  animation: core-exhale 1.6s ease-out forwards;
+}
+
+/* ---------------------------------------------------------------------------
    Reduced motion is not a degraded path here -- it is the fallback design.
    The illustrations stay; only their movement stops.
    --------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-node-float,
+  .animate-edge-flow,
+  .animate-core-exhale {
+    animation: none !important;
+  }
+
+  /* The float keyframes own the centring transform, so it has to be restated
+     here or a still node would sit off its own connection. */
+  .animate-node-float {
+    transform: translate(-50%, -50%);
+  }
+
   *,
   *::before,
   *::after {

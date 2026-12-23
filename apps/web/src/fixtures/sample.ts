@@ -1,4 +1,4 @@
-import type { Dossier, Evidence, TraceEvent, Validation } from "@rc/shared";
+import type { Dossier, Evidence, TraceEvent, Validation } from "@brainstorm/shared";
 
 /**
  * Sample data.

@@ -19,7 +19,7 @@ import { useEffect, useRef } from "react";
  * than faked with SVG curves over an ellipse.
  *
  * Other deviations: `cn()` removed (no shadcn here), `motion/react` imported as
- * `framer-motion`, and every colour retuned to sage on ivory. `dark: 0` is
+ * `framer-motion`, and every colour retuned to black and white. `dark: 0` is
  * cobe's own light mode, not a hack.
  */
 
@@ -34,7 +34,7 @@ const ARCS: Arc[] = [
   { from: [52.52, 13.405], to: [19.076, 72.8777] },
 ];
 
-export const IVORY_GLOBE: COBEOptions = {
+export const MONOCHROME_GLOBE: COBEOptions = {
   width: 800,
   height: 800,
   devicePixelRatio: 2,
@@ -43,14 +43,17 @@ export const IVORY_GLOBE: COBEOptions = {
   // cobe's light mode: land reads dark-on-light rather than lit-on-black.
   dark: 0,
   diffuse: 0.4,
-  mapSamples: 16000,
+  // Raised for the scroll transition: these dots are fixed at creation (cobe
+  // cannot change mapSamples via update), and 16000 spread over a sphere the
+  // width of the viewport thins the landmass out to nothing.
+  mapSamples: 32000,
   // Low, so the landmass is texture in the paper rather than a graphic.
   mapBrightness: 1.15,
   mapBaseBrightness: 0.06,
-  baseColor: [0.965, 0.973, 0.965], // --color-sage-mist
-  markerColor: [0.365, 0.478, 0.388], // --color-sage  #5D7A63
-  glowColor: [0.878, 0.898, 0.878], // --color-sage-wash, no bloom
-  arcColor: [0.494, 0.608, 0.522], // --color-sage-mid #7E9B85
+  baseColor: [0.96, 0.96, 0.96],
+  markerColor: [0.25, 0.25, 0.25],
+  glowColor: [0.9, 0.9, 0.9],
+  arcColor: [0.45, 0.45, 0.45],
   arcWidth: 0.35,
   arcHeight: 0.32,
   arcs: ARCS,
@@ -70,15 +73,20 @@ export const IVORY_GLOBE: COBEOptions = {
 
 export function Globe({
   className = "",
-  config = IVORY_GLOBE,
+  config = MONOCHROME_GLOBE,
+  paused = false,
 }: {
   className?: string;
   config?: COBEOptions;
+  paused?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const phiRef = useRef(0);
   const widthRef = useRef(0);
   const pointerInteracting = useRef<number | null>(null);
+  const pausedRef = useRef(paused);
+
+  useEffect(() => { pausedRef.current = paused; }, [paused]);
 
   const r = useMotionValue(0);
   const rs = useSpring(r, { mass: 1, damping: 30, stiffness: 100 });
@@ -101,28 +109,53 @@ export function Globe({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const onResize = () => {
-      widthRef.current = canvas.offsetWidth;
+    /*
+      * The element's own size drives the render size, not just window resizes.
+      *
+      * The globe grows to fill the viewport during the reach transition, and
+      * that growth never fires a window resize -- so with only the old listener
+      * cobe kept rendering at the element's *original* width and the browser
+      * stretched a 544px sphere across 2000px. Softest exactly where it is
+      * meant to be most convincing.
+      *
+      * Quantised to 32px because a changed width makes cobe reallocate its
+      * render target: this reallocates about thirty times across the whole
+      * transition instead of sixty times a second.
+      */
+    const measure = () => {
+      const stepped = Math.round(canvas.offsetWidth / 32) * 32;
+      if (stepped !== widthRef.current) widthRef.current = stepped;
     };
-    window.addEventListener("resize", onResize);
-    onResize();
+    const observer = new ResizeObserver(measure);
+    observer.observe(canvas);
+    measure();
+
+    /*
+      * Capped. At full screen `width * 2` asks for a render target over 4000px
+      * square, which is a lot of WebGL for a background flourish; 2400 keeps a
+      * viewport-wide sphere comfortably past 1:1 while small ones stay retina.
+      */
+    const renderSize = () => Math.min(widthRef.current * 2, 2400);
 
     const globe = createGlobe(canvas, {
       ...config,
-      width: widthRef.current * 2,
-      height: widthRef.current * 2,
+      width: renderSize(),
+      height: renderSize(),
     });
 
     // v2 has no onRender hook, so rotation is driven from here.
     let frame = 0;
     const spin = () => {
-      // Slow. A globe that turns quickly reads as a loading spinner.
-      if (pointerInteracting.current === null) phiRef.current += 0.0026;
-      globe.update({
-        phi: phiRef.current + rs.get(),
-        width: widthRef.current * 2,
-        height: widthRef.current * 2,
-      });
+      // Keep the last rendered globe during navigation, leaving the GPU free
+      // to draw the workspace behind the cover and its short fade.
+      if (!pausedRef.current) {
+        if (pointerInteracting.current === null) phiRef.current += 0.0026;
+        globe.update({
+          phi: phiRef.current + rs.get(),
+          width: renderSize(),
+          height: renderSize(),
+        });
+      }
       frame = requestAnimationFrame(spin);
     };
     frame = requestAnimationFrame(spin);
@@ -135,7 +168,7 @@ export function Globe({
       cancelAnimationFrame(frame);
       clearTimeout(reveal);
       globe.destroy();
-      window.removeEventListener("resize", onResize);
+      observer.disconnect();
     };
   }, [rs, config]);
 

@@ -1,4 +1,4 @@
-import type { Scores } from "@rc/shared";
+import type { Scores } from "@brainstorm/shared";
 import { describe, expect, it } from "vitest";
 import {
   COMPLAINT_RATIO_HIGH,
@@ -27,6 +27,10 @@ const neutral: Scores = {
 const s = (over: Partial<Scores>): Scores => ({ ...neutral, ...over });
 
 describe("rule 1 - too little evidence", () => {
+  it("holds a strong-looking verdict when important research is unresolved", () => {
+    expect(decide(s({ evidenceVolume: 100, complaintRatio: 0.9, unresolvedCriticalQuestions: 1 })))
+      .toMatchObject({ verdict: "GO_FIND_OUT", firedRule: 1 });
+  });
   it("says GO FIND OUT rather than bluffing a verdict", () => {
     const d = decide(s({ evidenceVolume: MIN_EVIDENCE - 1 }));
     expect(d).toMatchObject({ verdict: "GO_FIND_OUT", firedRule: 1 });

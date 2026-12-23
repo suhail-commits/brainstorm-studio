@@ -4,7 +4,8 @@ import type {
   Evidence,
   MarketShape,
   SourceId,
-} from "@rc/shared";
+  ResearchReport,
+} from "@brainstorm/shared";
 
 /**
  * Everything the rubric is allowed to see. Note what is absent: no model, no
@@ -20,4 +21,5 @@ export interface RubricInput {
   /** How the user thinks they are different. Rule 6a tests against this. */
   statedWedge?: string;
   now: Date;
+  research?: ResearchReport;
 }

@@ -1,5 +1,5 @@
 {
-  "name": "@rc/web",
+  "name": "@brainstorm/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,17 +10,21 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@rc/engine": "workspace:*",
-    "@rc/rubric": "workspace:*",
-    "@rc/shared": "workspace:*",
-    "@rc/sources": "workspace:*",
+    "@brainstorm/engine": "workspace:*",
+    "@brainstorm/rubric": "workspace:*",
+    "@brainstorm/shared": "workspace:*",
+    "@brainstorm/sources": "workspace:*",
     "cobe": "^2.0.1",
     "framer-motion": "^13.2.0",
     "gsap": "^3.15.0",
+    "inngest": "^4.28.1",
     "lenis": "^1.3.26",
-    "next": "^15.1.0",
+    "mysql2": "^3.27.0",
+    "next": "^15.5.31",
+    "ogl": "^1.0.11",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0",

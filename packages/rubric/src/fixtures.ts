@@ -9,7 +9,7 @@ import type {
   PraiseEvidence,
   SourceId,
   TrendPointEvidence,
-} from "@rc/shared";
+} from "@brainstorm/shared";
 
 /**
  * Builders for hand-written evidence.

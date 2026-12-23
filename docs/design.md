@@ -1,13 +1,13 @@
-# Idea Reality Check — Detailed Design Spec
+# Brainstorm Studio: design
 
-> Status: **design only**. No code, no scaffolding. This document is the deliverable.
-> Target location if/when built: `C:\personal project\reality-check`
+> Written before the first version was built, under the working title *Idea Reality Check*. It explains
+> the reasoning. Where the code has moved on since, the README describes how it works today.
 
 ---
 
 ## 1. Context
 
-A personal / portfolio project that answers three questions for anyone holding a
+A tool that answers three questions for anyone holding a
 product idea — developer or not:
 
 1. **Does this already exist?**
@@ -30,10 +30,10 @@ exactly why it's differentiated and memorable.
 
 ### Win condition
 
-**Portfolio value, staged.** This is a resume project, not a business:
+**A small, finished product, in stages.** This is not a business:
 
-- v1 must be **finishable** and must **work instantly** when a recruiter clicks it.
-- v2 layers in the engineering depth that survives a 45-minute technical interview.
+- v1 must be **finishable** and must **work instantly** for a first-time visitor.
+- v2 layers in more engineering depth.
 - It must run at **near-zero AI cost** (target $0 on free tiers, <$10/mo worst case).
 
 Explicitly *not* optimizing for: scale, retention, revenue, moat.
@@ -345,8 +345,8 @@ This is what makes §6.4 legitimate rather than an opinion wearing a rubric's cl
 - Verdicts are **reproducible** — same evidence, same verdict, every time.
 - Verdicts are **testable** against historical cases (§14 eval harness).
 - Verdicts **cannot be hallucinated** — the model is never asked to judge.
-- It is the direct answer to the question this project will attract in every
-  interview: *"how do you stop an LLM app from making things up?"*
+- It is the direct answer to the obvious question: *"how do you stop an LLM app from
+  making things up?"*
 
 **Companion guardrail — evidence-grounded generation:** the prose stage receives
 only distilled evidence with IDs, and must cite `evidence.id` inline. A
@@ -358,7 +358,7 @@ uncited claim at all.
 
 ## 9. User experience — the 60-second path
 
-The recruiter test drives the whole UX: *understand it and get a result inside a
+The first-visit test drives the whole UX: *understand it and get a result inside a
 minute, with no signup.*
 
 1. **One box.** "Describe your idea." Free text. No form, no account.
@@ -377,16 +377,14 @@ minute, with no signup.*
    and it is nearly free to build since the pipeline is already streaming.
 5. **The verdict card** — headline verdict, confidence band, four expandable
    evidence panels, every claim clickable through to its source.
-6. **Shareable permalink** `/v/[id]` — doubles as the portfolio artifact; a real
-   verdict URL can go directly on the resume.
+6. **Shareable permalink** `/v/[id]` — a real verdict anyone can open without
+   an account.
 
 ---
 
 ## 10. Architecture
 
-pnpm + TypeScript monorepo, mirroring the existing `vibe` project at
-`C:\personal project\vibe` (`apps/web` + `packages/{cli,engine,rules,shared}`) and
-its tooling: `tsx`, `vitest`, `tsc -b --pretty`, pnpm workspaces, ES2023 target,
+pnpm + TypeScript monorepo. Tooling: `tsx`, `vitest`, `tsc -b --pretty`, pnpm workspaces, ES2023 target,
 `strict` + `noUncheckedIndexedAccess`.
 
 ```
@@ -428,8 +426,8 @@ extended from *sources* to *time*, using the machinery that already exists.
 
 | Concern | Decision |
 |---|---|
-| Host | Vercel Hobby — free; non-commercial use is within terms for a portfolio piece |
-| Database | Neon free-tier Postgres (mirrors the `.neon` setup already in `vibe`) |
+| Host | Vercel Hobby — free; non-commercial use is within terms |
+| Database | Neon free-tier Postgres |
 | Long runs | Deadline-bounded; degrade rather than exceed the cap |
 | Tab closed mid-run | Run dies, work is lost. Accepted — pre-seeded dossiers are the primary demo path |
 | Two users, same uncached market | Both runs execute independently. Accepted for v1 |
@@ -646,12 +644,12 @@ Local embeddings for canonicalization and clustering — **free**.
 - **All-cheap:** ~**$0.01 per validation** → 500 runs ≈ **$5**
 - **Cheap extract + good verdict:** ~**$0.06 per run** → 500 runs ≈ **$30**
 - **On free tiers** (Gemini free tier, Groq, OpenRouter free models):
-  effectively **$0**, with rate limits a portfolio demo will never approach.
+  effectively **$0**, with rate limits a demo will never approach.
 
 ### Caching is the reliability layer
 
 Not a moat play — a *demo-reliability* play. Pre-seed **~10 market dossiers** in v1
-(expanding toward 25–30 as adapters land) offline via the CLI so a recruiter clicking at 2am gets an instant answer that
+(expanding toward 25–30 as adapters land) offline via the CLI so a visitor at any hour gets an instant answer that
 costs nothing and cannot be broken by a rate limit or a dead adapter. Live
 research becomes the deliberate "watch it think" showpiece, rate-limited to a few
 runs/day per IP.
@@ -670,7 +668,7 @@ the schedule.
 
 | # | Milestone | Notes |
 |---|---|---|
-| 1 | Monorepo scaffold | pnpm workspaces, `tsconfig.base.json`, vitest, tsx — copy the `vibe` setup verbatim |
+| 1 | Monorepo scaffold | pnpm workspaces, `tsconfig.base.json`, vitest, tsx |
 | 2 | `packages/shared` | zod schemas: `IdeaSpec`, `Evidence`, `Dossier`, `Verdict`, and **`TraceEvent` as a first-class contract** — that last one is the seam that makes step 4 possible |
 | 3 | **`packages/rubric`, test-first + eval harness** | The heart. No LLM, no I/O, no network, no API keys. The harness ships *here*, not in v2 — see below |
 | 4 | **`apps/web` on fixtures — deployed** | Built against a recorded `TraceEvent` stream and a hand-written `Verdict`. One-box input, inline interview, streaming trace view, verdict card, `/v/[id]`. **Clickable and deployed at 50% done** |
@@ -685,8 +683,8 @@ can re-gather 2008 Reddit — so its cases were always going to be hand-written
 dependency-free and buildable the moment the rubric exists. More importantly, it is
 the *only* thing that can set `MIN_EVIDENCE`, `MIN_PRAISE` and `FEASIBILITY_FLOOR`;
 without it, v1 ships a rubric that is reproducible but uncalibrated. ~15 cases is
-enough to pin the thresholds. Leaving the project's most interview-valuable artifact
-in a v2 that portfolio projects rarely reach is a poor trade.
+enough to pin the thresholds. Leaving the most
+valuable check to a later version is a poor trade.
 
 **Why `TraceEvent` is a seam, not a detail.** Defined as a real schema at step 2, it
 lets the UI be built against a recorded trace before `engine` exists. That decouples
@@ -758,8 +756,7 @@ field the schema lacks"* while it is still a one-line change instead of a refact
 
 ## 18. Open questions (deferred, non-blocking)
 
-1. **Name.** Working title is *Idea Reality Check*; directory `reality-check`.
-   Worth a better one before the README is written.
+1. **Name.** Settled since: Brainstorm Studio.
 2. **Beachhead** for launch marketing (§3) — a positioning decision, not an
    architectural one.
 3. **Which ~10 markets to seed** — should skew toward ideas people actually submit

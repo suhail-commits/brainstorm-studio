@@ -1,9 +1,10 @@
 "use client";
 
-import type { Evidence } from "@rc/shared";
+import type { Evidence } from "@brainstorm/shared";
 import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { useRef } from "react";
-import { reveal, usePrefersReducedMotion } from "@/lib/motion";
+import { reveal, usePrefersReducedMotion } from "@/lib/landing/motion";
 import { formatDate, SOURCE_LABEL } from "@/lib/verdict";
 
 export function GlassPanel({
@@ -86,7 +87,7 @@ export function MagneticButton({
   };
 
   const base =
-    "relative inline-flex items-center justify-center rounded-full px-7 py-3.5 text-[15px] font-medium transition-colors duration-300";
+    "relative inline-flex items-center justify-center rounded-full px-8 py-4 text-[16px] font-medium transition-colors duration-300";
   const skin =
     variant === "primary"
       ? "bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-sage)]"
@@ -94,6 +95,8 @@ export function MagneticButton({
 
   // A halo the colour of the paper's own tint, not a glow. On ivory a bloom
   // reads as a smudge; a soft shadow reads as the button lifting off the page.
+  const router = useRouter();
+
   const glow =
     variant === "primary"
       ? "after:absolute after:inset-0 after:-z-10 after:rounded-full after:bg-[var(--color-sage-wash)] after:opacity-0 after:blur-lg after:transition-opacity after:duration-300 hover:after:opacity-90"
@@ -108,8 +111,29 @@ export function MagneticButton({
   };
 
   if (href) {
+    /*
+     * An in-app href goes through the router rather than the anchor.
+     *
+     * A bare <a href="/workspace"> is a full document load: the bundle is
+     * fetched again, the page repaints from white, and the deliberate handover
+     * from the story to the tool lands as a redirect. Keeping the anchor
+     * (so it still middle-clicks, opens in a new tab and reads as a link to
+     * assistive tech) and intercepting the plain click gives the route
+     * transition instead.
+     */
+    const internal = href.startsWith("/");
     return (
-      <motion.a href={href} {...props}>
+      <motion.a
+        href={href}
+        onClick={(event) => {
+          if (!internal) return;
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+          event.preventDefault();
+          router.push(href);
+        }}
+        onMouseEnter={internal ? () => router.prefetch(href) : undefined}
+        {...props}
+      >
         {children}
       </motion.a>
     );

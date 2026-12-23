@@ -4,6 +4,7 @@ import { Evidence } from "./evidence.js";
 import { Redirect } from "./redirect.js";
 import { IdeaSpec } from "./idea.js";
 import { Confidence, Scores, Verdict } from "./verdict.js";
+import { ResearchReport } from "./research.js";
 
 export const Competitor = z.object({
   id: z.string().min(1),
@@ -35,6 +36,7 @@ export const Dossier = z.object({
   evidence: z.array(Evidence),
   gatheredAt: z.coerce.date(),
   adapterStatuses: z.record(SourceId, AdapterStatus),
+  research: ResearchReport.optional(),
 });
 export type Dossier = z.infer<typeof Dossier>;
 

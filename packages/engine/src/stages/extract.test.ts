@@ -1,7 +1,7 @@
-import type { RawItem } from "@rc/shared";
+import type { RawItem } from "@brainstorm/shared";
 import { describe, expect, it } from "vitest";
 import { FakeModel } from "../model.js";
-import { extract, quoteAppearsIn } from "./extract.js";
+import { extract, findCompetitors, quoteAppearsIn } from "./extract.js";
 
 const NOW = new Date("2026-08-20T00:00:00Z");
 
@@ -128,5 +128,45 @@ describe("extract", () => {
     const result = await extract(items, ["Calendly"], new FakeModel({}, "not json at all"), NOW);
     expect(result.evidence).toEqual([]);
     expect(result.paraphrased).toBe(0);
+  });
+});
+
+describe("findCompetitors", () => {
+  const RESULTS = [
+    item("Rover and Wag both take a large cut from walkers."),
+    item("Unrelated thread: Tinder, Strava and Birchbox all nailed onboarding."),
+  ];
+
+  /**
+   * The bug this exists to prevent, found on a real run of "an app for dog
+   * walkers". This stage was handed the search results and nothing else, while
+   * being asked for products "competing in this space" -- a space it was never
+   * told. So it returned every product name it could see: Wag, and then Tinder,
+   * Strava, Birchbox and Couchsurfing, which are in the results only because
+   * Hacker News has little about dog walking and plenty about onboarding.
+   *
+   * Wave 2 then searched each of those names, and the run offered dead Tinder
+   * and Birchbox repositories as the dog-walking market's graveyard.
+   */
+  it("tells the model which market it is looking at", async () => {
+    const model = new FakeModel({}, "[]");
+    await findCompetitors(RESULTS, "Dog owners cannot find a walker they trust", model);
+    expect(model.calls[0]?.prompt).toContain("Dog owners cannot find a walker they trust");
+  });
+
+  it("returns the names the model picked", async () => {
+    const model = new FakeModel({}, JSON.stringify(["Rover", "Wag"]));
+    expect(await findCompetitors(RESULTS, "dog walking", model)).toEqual(["Rover", "Wag"]);
+  });
+
+  it("returns nothing rather than throwing when the model fails", async () => {
+    const model = new FakeModel({}, "not json at all");
+    expect(await findCompetitors(RESULTS, "dog walking", model)).toEqual([]);
+  });
+
+  it("asks for nothing when there is nothing to read", async () => {
+    const model = new FakeModel({}, JSON.stringify(["Rover"]));
+    expect(await findCompetitors([], "dog walking", model)).toEqual([]);
+    expect(model.calls).toHaveLength(0);
   });
 });

@@ -1,5 +1,6 @@
-import type { Dossier, Validation } from "@rc/shared";
+import type { Dossier, Validation } from "@brainstorm/shared";
 import { ConfidencePill } from "./chrome";
+import { ResearchSummary } from "../studio/research-summary";
 import { SignalGrid } from "./signals";
 import { EvidenceList, EvidenceRow } from "./evidence";
 import {
@@ -62,6 +63,8 @@ export function VerdictCard({
           />
         </div>
       </header>
+
+      <ResearchSummary report={dossier.research} />
 
       {validation.redirect ? (
         <RedirectBlock redirect={validation.redirect} evidence={dossier.evidence} />

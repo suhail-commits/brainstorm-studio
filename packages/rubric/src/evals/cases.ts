@@ -1,4 +1,4 @@
-import type { Verdict } from "@rc/shared";
+import type { Verdict } from "@brainstorm/shared";
 import { competitor, competitorRow, obituary, talk, trendPoint } from "../fixtures.js";
 import type { RubricInput } from "../types.js";
 

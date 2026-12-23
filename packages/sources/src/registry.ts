@@ -1,4 +1,4 @@
-import type { AdapterStatus, MarketQuery, SourceId } from "@rc/shared";
+import type { AdapterStatus, MarketQuery, SourceId } from "@brainstorm/shared";
 import { RateLimiter } from "./rate-limit.js";
 import type { AdapterOutcome, Fetcher, GatherOutcome, SourceAdapter } from "./types.js";
 

@@ -1,4 +1,4 @@
-import type { IdeaSpec } from "@rc/shared";
+import type { IdeaSpec } from "@brainstorm/shared";
 import { parseJson, type LanguageModel } from "../model.js";
 import { tokenize } from "../types.js";
 
@@ -13,11 +13,14 @@ Return ONLY a JSON object with these keys:
   currentAlternative what they do today, including "nothing"
   costOfInaction     what breaks if it stays unsolved
   statedWedge        how the user thinks they are different, or null
-  keywords           4-8 search terms: product category, likely competitor
-                     names, and the words a frustrated user would actually type
+  keywords           4-8 search terms: business category, relevant location,
+                     and words a customer would actually type
 
 Keywords decide what the pipeline finds, so make them the terms a real person
-would search, not marketing language.`;
+would search, not marketing language. Cover any type of business, not only apps.
+Do not invent competitors, customer facts, finances or a user's answers.
+Use "unknown" for missing details. Include company names only if the user named them.
+Keep uncertain ideas uncertain rather than filling their gaps with assumptions.`;
 
 /**
  * Stage 1 -- Interview.

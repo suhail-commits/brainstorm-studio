@@ -30,6 +30,7 @@ export const Scores = z.object({
   praiseVolume: z.number().min(0),
   /** Total evidence rows backing this verdict. Rule 1 reads this. */
   evidenceVolume: z.number().int().min(0),
+  unresolvedCriticalQuestions: z.number().int().min(0).optional(),
   /** Negative when deaths were demand-side; positive when exits exist. s6.2. */
   graveyard: z.number().min(-100).max(100),
   /** Normalised slope over 24 months. Negative is shrinking. s6.3. */

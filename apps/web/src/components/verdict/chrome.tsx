@@ -1,4 +1,4 @@
-import type { ConfidenceBand } from "@rc/shared";
+import type { ConfidenceBand } from "@brainstorm/shared";
 import { CONFIDENCE_GLOSS } from "@/lib/verdict";
 
 /**

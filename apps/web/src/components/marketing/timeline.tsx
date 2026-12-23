@@ -1,168 +1,156 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { usePrefersReducedMotion } from "@/lib/motion";
+import { useEffect, useRef } from "react";
+import { usePrefersReducedMotion } from "../../lib/landing/motion";
+import { processMotionRunning, processPointerResponse, processStoryFrame, PROCESS_STAGE_POSES, PROCESS_STEPS } from "../../lib/landing/process-story";
+import { ProcessGraphic } from "./process-graphic";
+import "./process-motion.css";
+import { scrollStoryFrame } from "../../lib/landing/scroll-story";
 
-/**
- * Thought becoming impact.
- *
- * The glyphs are the argument. Each stage is drawn from the same nodes and
- * connections as the brain in the hero and the globe further down, so the three
- * illustrations read as one continuous thing growing rather than as three
- * unrelated decorations: one neuron, then a firing pair, then a cluster, then a
- * network, then a sphere.
- *
- * Activation is scrubbed to scroll position rather than triggered on entry, so
- * scrolling back up walks the sequence backwards. A stage that lights once and
- * stays lit is decoration; one that tracks where you are is an explanation.
- */
-
-const STAGES = [
-  { name: "Thought", note: "Something bothers you." },
-  { name: "Idea", note: "It turns into a thing you could build." },
-  { name: "Creation", note: "You find out whether anyone else feels it." },
-  { name: "Growth", note: "The ones who did start telling other people." },
-  { name: "Impact", note: "It changes what everyone else expects." },
-] as const;
-
-/** One glyph per stage, drawn from the same vocabulary as the brain. */
-function Glyph({ stage, active }: { stage: number; active: boolean }) {
-  const stroke = active ? "var(--color-sage)" : "var(--color-sage-light)";
-  const fill = active ? "var(--color-sage)" : "var(--color-sage-light)";
-
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      className="h-14 w-14 transition-opacity duration-700"
-      style={{ opacity: active ? 1 : 0.4 }}
-      aria-hidden
-    >
-      <g stroke={stroke} strokeWidth="1.1" fill="none">
-        {stage >= 1 && <line x1="32" y1="32" x2="46" y2="20" />}
-        {stage >= 2 && (
-          <>
-            <line x1="32" y1="32" x2="18" y2="22" />
-            <line x1="32" y1="32" x2="20" y2="44" />
-          </>
-        )}
-        {stage >= 3 && (
-          <>
-            <line x1="46" y1="20" x2="50" y2="38" />
-            <line x1="20" y1="44" x2="36" y2="50" />
-            <line x1="36" y1="50" x2="50" y2="38" />
-          </>
-        )}
-        {stage >= 4 && <circle cx="32" cy="32" r="26" opacity="0.75" />}
-        {stage >= 4 && <ellipse cx="32" cy="32" rx="26" ry="9" opacity="0.6" />}
-      </g>
-
-      <g fill={fill}>
-        <circle cx="32" cy="32" r={stage === 0 ? 4 : 3} />
-        {stage >= 1 && <circle cx="46" cy="20" r="2.4" />}
-        {stage >= 2 && (
-          <>
-            <circle cx="18" cy="22" r="2.4" />
-            <circle cx="20" cy="44" r="2.4" />
-          </>
-        )}
-        {stage >= 3 && (
-          <>
-            <circle cx="50" cy="38" r="2.4" />
-            <circle cx="36" cy="50" r="2.4" />
-          </>
-        )}
-      </g>
-    </svg>
-  );
-}
+const STATIC_PROGRESS = [.2, .68, 1] as const;
 
 export function IdeaTimeline() {
   const section = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
-  const [progress, setProgress] = useState(reduced ? 1 : 0);
 
   useEffect(() => {
-    if (reduced || !section.current) {
-      setProgress(1);
-      return;
-    }
+    const root = section.current;
+    if (!root || reduced) return;
+    const host = root.querySelector<HTMLElement>(".process-scene-host");
+    const scene = host?.querySelector<HTMLElement>(".process-motion-scene");
+    if (!host || !scene) return;
+    const words = Array.from(scene.querySelectorAll<HTMLElement>("[data-process-word]"));
+    const letters = Array.from(scene.querySelectorAll<HTMLElement>("[data-process-letter]"));
+    const labels = Array.from(scene.querySelectorAll<HTMLElement>("[data-process-label]"));
+    const routes = Array.from(scene.querySelectorAll<SVGGElement>("[data-process-route]"));
+    const results = Array.from(scene.querySelectorAll<HTMLElement>("[data-process-result]"));
+    const core = scene.querySelector<HTMLElement>(".process-core");
+    const field = scene.querySelector<HTMLElement>(".process-field");
+    const captions = Array.from(root.querySelectorAll<HTMLElement>(".process-step"));
+    const targets = Array.from(scene.querySelectorAll<HTMLElement>("[data-process-hover]"));
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+    let cancelled = false, visible = !("IntersectionObserver" in window), pointerFrame = 0, previousStage = -1;
+    let media: { revert: () => void } | undefined;
 
-    let trigger: { kill: () => void } | undefined;
-    let cancelled = false;
+    const resetPointer = () => {
+      cancelAnimationFrame(pointerFrame); pointerFrame = 0;
+      targets.forEach((target) => { target.style.removeProperty("--process-px"); target.style.removeProperty("--process-py"); delete target.dataset.near; });
+      routes.forEach((route) => { delete route.dataset.near; });
+    };
+    const updateRunning = () => {
+      const running = processMotionRunning(visible, document.hidden, reduced) && root.dataset.animated === "true";
+      root.dataset.running = String(running);
+      if (!running) resetPointer();
+    };
+    const observer = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting); updateRunning();
+    }, { threshold: .02 }) : null;
+    observer?.observe(root);
+    document.addEventListener("visibilitychange", updateRunning);
+    fine.addEventListener("change", resetPointer);
 
-    void (async () => {
-      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-      ]);
-      if (cancelled || !section.current) return;
-
-      gsap.registerPlugin(ScrollTrigger);
-      trigger = ScrollTrigger.create({
-        trigger: section.current,
-        start: "top 78%",
-        end: "bottom 55%",
-        onUpdate: (self) => setProgress(self.progress),
+    const pointerMove = (event: PointerEvent) => {
+      if (!fine.matches || root.dataset.running !== "true" || pointerFrame) return;
+      const { clientX, clientY } = event;
+      pointerFrame = requestAnimationFrame(() => {
+        pointerFrame = 0;
+        routes.forEach((route) => { delete route.dataset.near; });
+        targets.forEach((target) => {
+          const parent = target.closest<HTMLElement>(".process-core,.process-research-position,.process-result");
+          const box = target.getBoundingClientRect();
+          const pose = processPointerResponse(clientX - box.left - box.width / 2, clientY - box.top - box.height / 2);
+          const near = Number(parent?.style.opacity ?? 0) > .5 && pose.strength > .08;
+          target.style.setProperty("--process-px", near ? `${pose.x}px` : "0px");
+          target.style.setProperty("--process-py", near ? `${pose.y}px` : "0px");
+          target.dataset.near = String(near);
+          const route = routes.find((route) => route.dataset.processRoute === target.dataset.processHover);
+          if (route) route.dataset.near = String(near);
+        });
       });
-    })();
+    };
+    host.addEventListener("pointermove", pointerMove);
+    host.addEventListener("pointerleave", resetPointer);
 
+    const paint = (progress: number) => {
+      const frame = processStoryFrame(progress);
+      if (frame.stage !== previousStage) { previousStage = frame.stage; resetPointer(); }
+      words.forEach((word, index) => { word.style.opacity = String(frame.sentence[index] ?? 0); });
+      if (core) { core.style.opacity = String(frame.core.opacity); core.style.transform = `translate(-50%, -50%) scale(${frame.core.scale})`; }
+      letters.forEach((letter, index) => {
+        const pose = frame.letters[index]!;
+        letter.style.transform = `translate(${pose.x}px, ${pose.y}px) rotate(${pose.rotation}deg)`;
+      });
+      labels.forEach((label, index) => {
+        const pose = frame.routes[index]!;
+        label.style.left = `${pose.x / 10}%`; label.style.top = `${pose.y / 6}%`; label.style.opacity = String(pose.opacity);
+      });
+      routes.forEach((route, index) => {
+        const pose = frame.routes[index]!;
+        route.style.opacity = String(pose.lineOpacity);
+        route.querySelectorAll("path").forEach((path) => path.setAttribute("d", pose.path));
+        const line = route.querySelector<SVGPathElement>(".process-route-line");
+        if (line) line.style.strokeDashoffset = String(1 - pose.draw);
+      });
+      results.forEach((result, index) => {
+        const pose = frame.results[index]!;
+        result.style.opacity = String(pose.opacity); result.style.transform = `translate(-50%, -50%) translateY(${pose.y}px)`;
+      });
+      if (field) field.style.opacity = String(frame.field);
+    };
+    const restore = () => {
+      delete root.dataset.animated; delete root.dataset.layout; delete root.dataset.running;
+      host.hidden = true; resetPointer();
+      captions.forEach((caption) => { caption.style.removeProperty("opacity"); caption.style.removeProperty("transform"); caption.removeAttribute("aria-current"); });
+    };
+    void (async () => {
+      try {
+        const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger"), document.fonts.ready]);
+        if (cancelled) return;
+        gsap.registerPlugin(ScrollTrigger);
+        const mm = gsap.matchMedia(root); media = mm;
+        mm.add("(min-width: 1024px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)", () => {
+          // Short/narrow screens retain all three readable static illustrations.
+          root.dataset.animated = "true"; root.dataset.layout = "pinned";
+          host.hidden = false; updateRunning();
+          let activeStage = -1;
+          const render = (scroll: number) => {
+            const frame = scrollStoryFrame(scroll, PROCESS_STAGE_POSES);
+            paint(frame.progress);
+            const stage = Math.max(0, frame.stage - 1);
+            if (activeStage === stage) return;
+            activeStage = stage;
+            captions.forEach((caption, index) => {
+              if (index === stage) caption.setAttribute("aria-current", "step"); else caption.removeAttribute("aria-current");
+            });
+          };
+          const trigger = ScrollTrigger.create({
+            trigger: root, start: "top top",
+            end: () => `+=${Math.max(1, root.offsetHeight - (root.querySelector<HTMLElement>(".process-stage")?.offsetHeight ?? 0))}`,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => render(self.progress),
+            onRefresh: (self) => render(self.progress),
+          });
+          render(trigger.progress);
+          const refresh = requestAnimationFrame(() => ScrollTrigger.refresh());
+          return () => { cancelAnimationFrame(refresh); trigger.kill(); restore(); };
+        });
+      } catch { media?.revert(); restore(); }
+    })();
     return () => {
-      cancelled = true;
-      trigger?.kill();
+      cancelled = true; observer?.disconnect(); document.removeEventListener("visibilitychange", updateRunning);
+      fine.removeEventListener("change", resetPointer); host.removeEventListener("pointermove", pointerMove); host.removeEventListener("pointerleave", resetPointer);
+      media?.revert(); restore();
     };
   }, [reduced]);
 
-  // How far along the spine the light has travelled.
-  const reached = progress * STAGES.length;
-
-  return (
-    <section
-      ref={section}
-      className="mx-auto w-full max-w-[76rem] px-6 py-32 lg:px-10 lg:py-44"
-    >
-      <p className="text-marker">How an idea travels</p>
-      <h2 className="text-display-2 mt-6 max-w-[16ch] text-balance">
-        Every one of them starts the same way.
-      </h2>
-
-      <div className="relative mt-24">
-        {/* The spine, lit as far as you have scrolled. */}
-        <div className="absolute top-7 right-0 left-0 hidden h-px bg-[var(--color-sage-wash)] lg:block">
-          <div
-            className="h-full bg-[var(--color-sage)] transition-[width] duration-300 ease-out"
-            style={{ width: `${Math.min(progress * 100, 100)}%` }}
-          />
-        </div>
-
-        <ol className="grid gap-14 lg:grid-cols-5 lg:gap-8">
-          {STAGES.map((stage, i) => {
-            const active = reached > i;
-            return (
-              <li key={stage.name} className="relative">
-                <div className="relative z-10 -mt-7 mb-6 flex justify-start bg-[var(--color-paper)] pr-4 lg:pt-0">
-                  <Glyph stage={i} active={active} />
-                </div>
-
-                <p
-                  className="text-headline transition-colors duration-700"
-                  style={{ color: active ? "var(--color-ink)" : "var(--color-ink-faint)" }}
-                >
-                  {stage.name}
-                </p>
-                <p
-                  className="mt-3 max-w-[24ch] text-caption transition-opacity duration-700"
-                  style={{
-                    color: "var(--color-ink-soft)",
-                    opacity: active ? 1 : 0.45,
-                  }}
-                >
-                  {stage.note}
-                </p>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-    </section>
-  );
+  return <section id="how-it-works" ref={section} className="landing-process kinetic-process relative scroll-mt-24" aria-labelledby="process-heading">
+    <div className="process-stage"><div className="process-content">
+      <h2 id="process-heading" className="text-display-2">How it works</h2>
+      <div className="process-scene-host" hidden><ProcessGraphic shared /></div>
+      <ol className="process-steps">{PROCESS_STEPS.map((text, index) => <li key={text} className="process-step">
+        <div className="process-static-visual"><ProcessGraphic progress={STATIC_PROGRESS[index]} /></div>
+        <p><span className="process-step-number">0{index + 1}</span>{text}</p>
+      </li>)}</ol>
+    </div></div>
+  </section>;
 }

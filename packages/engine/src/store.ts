@@ -1,4 +1,4 @@
-import type { Dossier } from "@rc/shared";
+import type { Dossier } from "@brainstorm/shared";
 import type { MarketRecord, MarketStore } from "./types.js";
 
 /**

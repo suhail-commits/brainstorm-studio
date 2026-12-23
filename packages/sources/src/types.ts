@@ -1,4 +1,4 @@
-import type { AdapterStatus, MarketQuery, RawItem, SourceId } from "@rc/shared";
+import type { AdapterStatus, MarketQuery, RawItem, SourceId } from "@brainstorm/shared";
 
 /** What an adapter contributes. One adapter may feed several. */
 export type Feed = "complaints" | "competitors" | "graveyard" | "trend";

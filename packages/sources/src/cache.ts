@@ -88,7 +88,7 @@ export function cached(fetcher: Fetcher, cache: ResponseCache): Fetcher {
 
     const hit = await cache.get(key);
     if (hit !== null) {
-      return new Response(hit, { status: 200, headers: { "x-rc-cache": "hit" } });
+      return new Response(hit, { status: 200, headers: { "x-brainstorm-cache": "hit" } });
     }
 
     const res = await fetcher(url, init);
@@ -96,6 +96,6 @@ export function cached(fetcher: Fetcher, cache: ResponseCache): Fetcher {
 
     const body = await res.text();
     await cache.set(key, body);
-    return new Response(body, { status: res.status, headers: { "x-rc-cache": "miss" } });
+    return new Response(body, { status: res.status, headers: { "x-brainstorm-cache": "miss" } });
   };
 }

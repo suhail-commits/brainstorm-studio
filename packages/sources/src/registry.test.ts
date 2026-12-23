@@ -1,4 +1,4 @@
-import type { MarketQuery, RawItem } from "@rc/shared";
+import type { MarketQuery, RawItem } from "@brainstorm/shared";
 import { describe, expect, it } from "vitest";
 import { gather } from "./registry.js";
 import type { SourceAdapter } from "./types.js";

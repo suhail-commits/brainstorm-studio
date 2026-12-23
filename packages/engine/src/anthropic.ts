@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { LanguageModel } from "./model.js";
+import type { LanguageModel, ModelRequest } from "./model.js";
 
 /**
  * Claude Haiku 4.5 for the verdict prose.
@@ -25,11 +25,7 @@ export class AnthropicModel implements LanguageModel {
     this.client = client ?? new Anthropic();
   }
 
-  async complete(request: {
-    system: string;
-    prompt: string;
-    maxTokens?: number;
-  }): Promise<string> {
+  async complete(request: ModelRequest): Promise<string> {
     try {
       const response = await this.client.messages.create({
         model: this.id,
@@ -39,17 +35,19 @@ export class AnthropicModel implements LanguageModel {
         system: [
           {
             type: "text",
-            text: request.system,
+            text: request.responseSchema
+              ? `${request.system}\nRequired JSON schema:\n${JSON.stringify(request.responseSchema.schema)}` : request.system,
             // The system prompt is identical on every run; the evidence is not.
             cache_control: { type: "ephemeral" },
           },
         ],
         messages: [{ role: "user", content: request.prompt }],
-      });
+      }, { signal: request.signal });
 
       if (response.stop_reason === "refusal") {
         throw new Error("prose: model declined the request");
       }
+      if (response.stop_reason === "max_tokens") throw new Error("model: incomplete output");
 
       return response.content
         .filter((block): block is Anthropic.TextBlock => block.type === "text")

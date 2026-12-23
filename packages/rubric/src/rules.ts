@@ -1,4 +1,4 @@
-import type { Scores, Verdict } from "@rc/shared";
+import type { Scores, Verdict } from "@brainstorm/shared";
 import {
   COMPLAINT_RATIO_HIGH,
   COMPLAINT_RATIO_LOW,
@@ -35,6 +35,10 @@ export interface Decision {
  *       market usually means someone tried and died, or nobody wants it.
  */
 export function decide(s: Scores): Decision {
+  if ((s.unresolvedCriticalQuestions ?? 0) > 0) {
+    return { verdict: "GO_FIND_OUT", firedRule: 1,
+      reason: `${s.unresolvedCriticalQuestions} important research questions remain unanswered.` };
+  }
   // 1. Too little to judge on. Said plainly rather than bluffed.
   if (s.evidenceVolume < MIN_EVIDENCE) {
     return {

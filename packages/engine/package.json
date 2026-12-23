@@ -1,5 +1,5 @@
 {
-  "name": "@rc/engine",
+  "name": "@brainstorm/engine",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,8 +10,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.71.0",
-    "@rc/rubric": "workspace:*",
-    "@rc/shared": "workspace:*",
-    "@rc/sources": "workspace:*"
+    "@brainstorm/rubric": "workspace:*",
+    "@brainstorm/shared": "workspace:*",
+    "@brainstorm/sources": "workspace:*"
   }
 }

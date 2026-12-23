@@ -1,4 +1,4 @@
-import type { BarrierKind, Evidence, MarketShape } from "@rc/shared";
+import type { BarrierKind, Evidence, MarketShape } from "@brainstorm/shared";
 import { BARRIER_SEVERITY, IMPASSABLE_BARRIER_LOAD } from "../constants.js";
 import { byKind, clamp } from "../weights.js";
 

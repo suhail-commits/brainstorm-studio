@@ -1,8 +1,8 @@
 "use client";
 
-import type { Evidence } from "@rc/shared";
+import type { Evidence } from "@brainstorm/shared";
 import { useEffect, useRef, useState } from "react";
-import { usePrefersReducedMotion } from "@/lib/motion";
+import { usePrefersReducedMotion } from "@/lib/landing/motion";
 import { DOG_DOSSIER, DOG_VALIDATION } from "@/fixtures/sample";
 import { EvidenceCard, ProgressBar, Reveal } from "./primitives";
 

@@ -1,4 +1,4 @@
-import type { ConfidenceBand, Evidence, RedirectStrength, Verdict } from "@rc/shared";
+import type { ConfidenceBand, Evidence, RedirectStrength, Verdict } from "@brainstorm/shared";
 
 export interface VerdictStyle {
   /** What the user reads. Never a number -- a score invites argument. */

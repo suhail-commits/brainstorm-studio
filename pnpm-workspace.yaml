@@ -4,3 +4,8 @@ packages:
 allowBuilds:
   # esbuild's postinstall fetches its platform binary; tsx and vitest need it.
   esbuild: true
+  # Inngest uses the published JS bundle; protobufjs needs no local build.
+  protobufjs: false
+overrides:
+  # Next 15 pins an old PostCSS with published advisories. Drop this with Next 16.
+  "next>postcss": ^8.5.35

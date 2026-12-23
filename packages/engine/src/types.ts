@@ -1,5 +1,5 @@
-import type { Dossier, IdeaSpec, SourceId, TraceEvent, Validation } from "@rc/shared";
-import type { Fetcher, SourceAdapter } from "@rc/sources";
+import type { Dossier, IdeaSpec, SourceId, TraceEvent, Validation } from "@brainstorm/shared";
+import type { Fetcher, SourceAdapter, ResearchProvider } from "@brainstorm/sources";
 import type { Models } from "./model.js";
 
 export interface MarketRecord {
@@ -41,10 +41,14 @@ export interface EngineDeps {
   store: MarketStore;
   similarity?: Similarity;
   now: () => Date;
-  /** Wall-clock budget for gather. See the 60s Vercel Hobby ceiling. */
+  /** Wall-clock budget for the original source-adapter flow. */
   gatherDeadlineMs?: number;
   /** How close is close enough to reuse a dossier. Deliberately high. */
   matchThreshold?: number;
+  research?: ResearchProvider;
+  /** Research includes page reading and extraction, with a hard ceiling of 3 minutes. */
+  researchDeadlineMs?: number;
+  signal?: AbortSignal;
 }
 
 export interface RunInput {
@@ -59,11 +63,11 @@ export interface RunResult {
   spec: IdeaSpec;
   market: MarketRecord;
   dossier: Dossier;
-  verdict: import("@rc/shared").Validation;
+  verdict: import("@brainstorm/shared").Validation;
   adapterStatuses: Partial<Record<SourceId, AdapterStatusValue>>;
 }
 
-type AdapterStatusValue = import("@rc/shared").AdapterStatus;
+type AdapterStatusValue = import("@brainstorm/shared").AdapterStatus;
 
 export type Emit = (event: TraceEvent) => void;
 

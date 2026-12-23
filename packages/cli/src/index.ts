@@ -1,8 +1,8 @@
-import { buildDeps, FileStore, run } from "@rc/engine";
+import { buildDeps, FileStore, run } from "@brainstorm/engine";
 import { renderTrace, renderVerdict } from "./render.js";
 import { SEED_IDEAS } from "./seeds.js";
 
-const USAGE = `Idea Reality Check
+const USAGE = `Brainstorm Studio
 
   validate "<idea>"     research an idea and print a verdict
   seed [n]              pre-research the demo markets (default: all)

@@ -1,4 +1,4 @@
-import type { RawItem } from "@rc/shared";
+import type { RawItem } from "@brainstorm/shared";
 import type { AdapterContext, SourceAdapter } from "../types.js";
 
 const ENDPOINT = "https://api.github.com/search/repositories";
@@ -53,7 +53,7 @@ export const github: SourceAdapter = {
 
     const headers: Record<string, string> = {
       Accept: "application/vnd.github+json",
-      "User-Agent": "idea-reality-check",
+      "User-Agent": "brainstorm-studio",
     };
     const token = process.env.GITHUB_TOKEN;
     if (token) headers.Authorization = `Bearer ${token}`;
